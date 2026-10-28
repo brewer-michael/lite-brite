@@ -27,18 +27,18 @@ def fig_acrylic():
 
 
 S15 = step("s15", 15, "Cut the diffuser", f"""
-        {needs(["3 mm smoked or frosted acrylic, at least 340 × 100 mm (BOM #24)", "steel rule, acrylic scoring knife or utility knife", "file and 400-grit paper"])}
-        <p>The acrylic is what turns 256 dots into letters. It sits 6 mm in front of the LEDs; at that distance each LED's light spreads into a soft square that touches its neighbors, and the text reads as solid strokes instead of a dot matrix. Smoked (dark grey) acrylic also hides the panel completely when it's off, so the sign is a plain dark bar on the wall until it speaks. Frosted gives softer letters and a white face; both work.</p>
+        {needs(["3 mm smoke grey polycarbonate or acrylic, at least 305 × 86 mm (a 12 × 12 in sheet, BOM #24)", "steel rule, fine-tooth saw or jigsaw with a plastics blade", "masking tape, file and 400-grit paper"])}
+        <p>The sheet sits 5 mm in front of the LEDs. <b>Smoke grey</b> (tinted, not frosted) hides the panel completely when the sign is off, so it's a plain dark bar on the wall until it speaks, and the lit text reads as a crisp dot matrix behind dark glass: the stock-ticker look. Frosted sheet instead blends the dots into solid strokes. Either works; smoke grey needs <b>Brightness</b> around 60-70 % instead of 40-50 %.</p>
+        <p>The sheet is cut to <b>305 × 86 mm</b>, which comes out of a 12 × 12 in sheet with a 305 × 219 mm offcut left over. 305 is 15 mm shorter than the panel, so the outermost LED column at each end sits behind the bezel: 30 of the 32 columns show. Scrolling text just enters and leaves 10 mm further in, and short messages are centered anyway. (A full-width diffuser is 326 × 86 mm from a 12 × 24 in sheet; set <code>diffuser_w = 326</code> in the case file if you go that way.)</p>
         {fig_acrylic()}
         <ol>
           <li>Leave the protective film on both sides until the sign is assembled.</li>
-          <li>Mark <b>330 × 90 mm</b> on the film with a fine marker against a steel rule.</li>
-          <li>Score along the rule: 8-10 light passes with a scoring knife, staying in the same groove. Don't try to cut through.</li>
-          <li>Put the groove exactly on the edge of a table, hold the sheet down flat, and press down evenly on the overhang with the heel of your hand. It snaps clean along the score.</li>
-          <li>File the edges square, finish with 400-grit on a block, and round the four corners about 1 mm.</li>
+          <li>Mark <b>305 × 86 mm</b> on the film with a fine marker against a steel rule. If your sheet is exactly 12 in (305 mm) one way, that edge is already the long side: you only cut the 86 mm width.</li>
+          <li><b>Polycarbonate does not score-and-snap</b>; it bends. Run masking tape along the cut line on both faces and cut with a fine-tooth hand saw or a jigsaw with a plastics blade at low speed, the sheet clamped flat to a board. (Acrylic can be scored 8-10 passes and snapped over a table edge instead.)</li>
+          <li>File the edge square, finish with 400-grit on a block, and round the four corners about 1 mm.</li>
           <li>Peel one corner of the film and test-fit in the frame half from Step 14: it should drop into the pocket and sit under the ledges without forcing. If it binds, take a little off that edge with the file.</li>
         </ol>
-        {check("Preview", "Before committing, hold the sheet 6 mm in front of the panel (two stacked coins at each end as spacers) and press <b>Show test message</b>. Read the text from across the room. Smoked: the letters should float on black. Frosted: soft letters on a grey field. Too dim? Raise <b>Brightness</b> on the device page: 60 % through smoked acrylic matches 40 % bare.")}
+        {check("Preview", "Before committing, hold the sheet 5 mm in front of the panel (two stacked coins at each end as spacers) and press <b>Show test message</b>. Read the text from across the room. Smoke grey: crisp dots on black. Frosted: soft letters on a grey field. Too dim? Raise <b>Brightness</b> on the device page: 65 % through smoke grey matches 40 % bare.")}
 """)
 
 
@@ -77,7 +77,7 @@ S16 = step("s16", 16, "Assemble", f"""
         {fig_assembly()}
         <ol>
           <li><b>Join the halves.</b> Glue the two bezel halves on their pegs: a drop of CA on each peg and along the seam, press together on a flat surface, hold 60 seconds. Same for the shell halves. Let the glue cure an hour; wipe any squeeze-out off the bezel's face immediately.</li>
-          <li><b>Acrylic into the bezel.</b> Bezel face-down on a towel. Peel the film from the side that will face the LEDs only. Drop the sheet into the pocket behind the lip; it rests on the lip and under the chamfered ledges along the top and bottom edges.</li>
+          <li><b>Sheet into the bezel.</b> Bezel face-down on a towel. Peel the film from the side that will face the LEDs only. Drop the 305 × 86 sheet into the pocket behind the lip; it rests on the lip, between the pocket's end walls, and under the chamfered ledges along the top and bottom edges. The panel cavity behind it is wider than the sheet; that's by design.</li>
           <li><b>Panel into the bezel.</b> Lay the LED panel into the cavity behind the acrylic, LEDs down toward it, <b>input end on the left as seen from the front</b>. It sits on the ledges with 5 mm between the LEDs and the acrylic. Its leads come off the back at the ends and will lie in the shell. Flexible panels curl; the shell's two ribs press it flat when the case closes, so don't tape it.</li>
           <li><b>PIR.</b> From the back of the bezel, push the sensor's dome through the hole in the right end cap until its little board bottoms in the square pocket; the dome stands about 3 mm proud of the front face. A dab of hot glue on the board's edge holds it; don't glue the lens. Its three wires come out of the pocket into the shell.</li>
           <li><b>Board into the shell.</b> Shell open side up, left end to your left. Lower the perfboard in, XIAO toward the left end, and slide it left until the XIAO's USB-C end seats in the pocket in the end wall and the port shows through the slot. Two M2.5 × 8 screws from the back through the two holes, nuts on top (or foam tape under the board). Push the slide switch into its slot in the same end wall, above the port, and secure it with hot glue from the inside. Check that a USB-C cable plugs in and latches.</li>

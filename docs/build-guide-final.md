@@ -158,7 +158,7 @@ soldering iron at about 200 °C.
 
 ## Step 7: the diffuser
 
-Cut 3 mm smoked or frosted acrylic to **330 × 90 mm** (most sellers cut to
+Cut the 3 mm smoke grey sheet to **305 × 86 mm** (most sellers cut to
 size; otherwise score and snap, then file the edges). Peel the protective
 film only after it's in the case. If you want to see the effect before
 committing, hold the sheet 6 mm in front of the panel during a test

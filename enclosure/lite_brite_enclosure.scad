@@ -31,7 +31,7 @@ split = true;
 panel_w = 320;
 panel_h = 80;
 panel_t = 3;        // flexible panel including the LEDs
-diffuser_w = 326;
+diffuser_w = 305;   // a 12 x 12 in smoke grey sheet cut to 305 x 86; the two outer LED columns sit behind the bezel
 diffuser_h = 86;
 diffuser_t = 3;
 led_gap = 5;
@@ -79,15 +79,16 @@ $fn = 48;
 eps = 0.01;
 
 // ---- derived --------------------------------------------------------------
-outer_w = diffuser_w + 2 * clear + 2 * end_band + 2 * wall;
+outer_w = panel_w + 2 * clear + 6 + 2 * end_band + 2 * wall;   // the panel cavity sets the length, not the acrylic
 outer_h = diffuser_h + 2 * clear + 2 * rail;
 yc = outer_h / 2;
 bezel_d = lip + diffuser_t + led_gap + panel_t;      // 13
 shell_d = back_t + bay_depth;                        // 15.4
-cav_w = diffuser_w + 2 * clear;
+pocket_w = diffuser_w + 2 * clear;   // acrylic pocket, just behind the lip
+cav_w = panel_w + 2 * clear + 6;     // panel cavity behind the acrylic (327: the panel is wider than the acrylic)
 cav_h = diffuser_h + 2 * clear;
 cav_y0 = rail;
-win_w = panel_w - 6;
+win_w = diffuser_w - 6;              // the lip overlaps the acrylic 3 mm each side
 win_h = panel_h - 6;
 bay_x0 = -outer_w / 2 + wall;
 bay_x1 = outer_w / 2 - wall;
@@ -133,7 +134,8 @@ module bezel() {
       difference() {
         translate([-outer_w / 2, 0, 0]) cube([outer_w, outer_h, bezel_d]);
         translate([-win_w / 2, yc - win_h / 2, -1]) cube([win_w, win_h, lip + 2]);
-        translate([-cav_w / 2, cav_y0, lip]) cube([cav_w, cav_h, bezel_d]);
+        translate([-pocket_w / 2, cav_y0, lip]) cube([pocket_w, cav_h, diffuser_t + eps]);          // acrylic pocket
+        translate([-cav_w / 2, cav_y0, lip + diffuser_t]) cube([cav_w, cav_h, bezel_d]);            // panel cavity, wider
       }
       ledge(cav_y0, 1);
       ledge(cav_y0 + cav_h, -1);

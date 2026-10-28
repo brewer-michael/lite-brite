@@ -16,7 +16,7 @@ Exported STLs for the default build are in [`stl/`](stl).
 
 | Piece | What it does |
 | --- | --- |
-| **Bezel** (front) | The lip with the window, a pocket for the 326 × 86 × 3 mm acrylic, chamfered ledges that set the 5 mm LED gap, the cavity the panel sits in behind the acrylic, the PIR hole and pocket in the right end cap, 8 screw holes. |
+| **Bezel** (front) | The lip with the window, a pocket for the 305 × 86 × 3 mm sheet (cut from a 12 × 12 in smoke grey sheet), chamfered ledges that set the 5 mm LED gap, the wider 327 mm cavity the panel sits in behind the sheet, the PIR hole and pocket in the right end cap, 8 screw holes. The sheet is 15 mm shorter than the panel, so the outermost LED column at each end sits behind the bezel: 30 of 32 columns show. For a full-width sheet set `diffuser_w = 326`. |
 | **Shell** (back) | An open tray: the perfboard lies against the left end (the XIAO's USB-C end nests into a pocket in that wall so the port is flush; the switch slot is above it), the pouch cell lies between two ribs that press the panel against the bezel's ledges, the PIR's wires come in at the right. Closed back wall with two keyholes 200 mm apart. Eight M3 × 20 go through it into the bezel. |
 
 The panel fills the face; the only border is a 6 mm rail above and below
