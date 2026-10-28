@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enclosure renders</title>
+<style>
+body{margin:0;background:#1e1f22;color:#ddd;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1600px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 4px} h2{font-size:18px;margin:28px 0 6px} p{margin:4px 0 10px;color:#bbb;max-width:900px}
+img{width:100%;height:auto;background:#f8f8f8;border-radius:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px} @media(max-width:800px){.two{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>lite-brite enclosure renders</h1>
+<p>Rendered from <code>lite_brite_enclosure.scad</code> and the exported STLs. In the joint views the left half is orange, the right half blue, pulled 14 mm apart.</p>
+
+<h2>Exploded stack</h2>
+<p>Front to back: bezel, smoke sheet, grid, panel, backplate, board and battery, shell.</p>
+<img src="exploded_stack.png" alt="Exploded stack of all layers">
+
+<h2>Joints</h2>
+<p>The seams are staggered so no two layers break at the same place. Every joint face is vertical as printed.</p>
+<div class="two">
+<figure><img src="joint_bezel.png" alt="Bezel rail lap joint"><p>Bezel, from the back: each rail laps 20 mm (x −25 … −5).</p></figure>
+<figure><img src="joint_shell.png" alt="Shell lap and dovetail joint"><p>Shell, from inside: rail laps (x 5 … 25) and three dovetails across the back wall.</p></figure>
+<figure><img src="joint_grid.png" alt="Grid half-height lap"><p>Grid: half-height lap over two cells (x 25 … 45).</p></figure>
+<figure><img src="joint_backplate.png" alt="Backplate dovetails"><p>Backplate: three dovetails at x −38, over a rib.</p></figure>
+</div>
+
+<h2>Sections</h2>
+<div class="two">
+<figure><img src="section_backplate_seam.png" alt="Section at the backplate seam"><p>At x −38: the rib presses the backplate seam; the ledges clamp its top and bottom rims.</p></figure>
+<figure><img src="section_center_screws.png" alt="Section at the center screws"><p>At x 0: the two center screws run through the shell rails into the bezel.</p></figure>
+</div>
+
+<h2>Grid alone</h2>
+<img src="grid.png" alt="Grid">
+
+<h2>Assembled, from the front</h2>
+<img src="assembled_front.png" alt="Assembled sign">
+</main></body></html>
