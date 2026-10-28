@@ -294,7 +294,7 @@ done</code></pre></li>
             ["Walls", "3 perimeters", "The grid's 1.2 mm cell walls print as three perimeters, which keeps them opaque even in a colored filament."],
             ["Infill", "20 %", ""],
             ["Supports", "none", "Everything prints flat; the slots are short bridges."],
-            ["Brim", "3 mm, or none", "The longest halves are 209 mm; a 5 mm brim would push them past the 220 mm bed."],
+            ["Brim", "none", "A brim fuses into the lap joints, the dovetail sockets and the lead notches, and can't be cleaned out of them. The textured PEI plate holds these parts without one."],
             ["Orientation", "as exported, don't rotate", "Every STL comes out in print orientation: bezel face-down, shell back-down, backplate pocket-up, the right grid half upside down so its lap tongue is on the bed. On an Adventurer 5M Pro, open enclosure/lite_brite_ad5m.3mf instead: all four plates are laid out."],
             ["Color", "anything; one color is fine", "Black for the grid gives the crispest pixels. A translucent color (red PLA, natural) lets a lit pixel tint its neighbors faintly; the smoke sheet hides most of it, and a coat of matte black spray paint on the grid removes it entirely."],
         ])}

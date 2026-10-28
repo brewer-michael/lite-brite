@@ -4,7 +4,7 @@
 Four plates on a 220 x 220 bed (Flashforge Adventurer 5M Pro, origin at the bed
 centre), one pair of halves per plate, each half already in print orientation
 (see enclosure/lite_brite_enclosure.scad). Per-object settings: 3 walls, 20 %
-infill, no supports, a 3 mm outer brim except on the grid. Printer, filament and
+infill, no supports, no brim (a brim fuses into the laps, dovetails and notches). Printer, filament and
 process settings are the slicer's own system presets, flattened from its
 profile folder into the project (Flash Studio drops the plate layout from a
 project without them):
@@ -26,10 +26,10 @@ STRIDE = BED * 1.2          # Orca lays plates out BED * (1 + 1/5) apart
 COLS = 2                    # 4 plates -> 2 columns
 
 PLATES = [
-    ("Bezel", ["bezel_left", "bezel_right"], True),
-    ("Shell", ["shell_left", "shell_right"], True),
+    ("Bezel", ["bezel_left", "bezel_right"], False),
+    ("Shell", ["shell_left", "shell_right"], False),
     ("Grid", ["grid_left", "grid_right"], False),
-    ("Backplate", ["backplate_left", "backplate_right"], True),
+    ("Backplate", ["backplate_left", "backplate_right"], False),
 ]
 GAP = 8.0                   # between the two halves on a plate
 

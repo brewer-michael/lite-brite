@@ -74,7 +74,7 @@ Set `split = false` on a 380 mm bed.
 
 `lite_brite_ad5m.3mf` is a ready Flash Studio / Orca project for the
 Adventurer 5M Pro: four plates, one pair of halves each, with 3 walls,
-20 % infill and the brims set per object. Rebuild it after re-exporting the
+20 % infill and no brim, set per object. Rebuild it after re-exporting the
 STLs with `python3 tools/make_print_3mf.py`.
 
 | Setting | Value |
@@ -84,7 +84,7 @@ STLs with `python3 tools/make_print_3mf.py`.
 | Perimeters | 3 (the grid's 1.2 mm walls come out as 3) |
 | Infill | 20 % |
 | Supports | none |
-| Brim | 3 mm or none (a 5 mm brim pushes the 209 mm halves past the bed) |
+| Brim | none: a brim fuses into the lap joints, the dovetail sockets and the lead notches |
 | Orientation | As exported: every STL is already in print orientation (bezel face-down, shell back-down, backplate pocket-up, right grid half upside down on purpose). Don't rotate them. |
 
 Roughly 60 g per bezel half, 50 g per shell half, 12 g per grid half and
