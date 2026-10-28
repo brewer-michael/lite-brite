@@ -372,14 +372,16 @@ else if (part == "grid") translate([0, 0, -z_grid0]) grid();
 else if (part == "backplate") translate([0, 0, -z_plate]) backplate();
 else if (part == "grid_left")  translate([0, 0, -z_grid0]) grid_half(-1);
 else if (part == "grid_right") translate([0, 0, -z_grid0]) grid_half(1);
-else if (part == "backplate_left")  translate([0, 0, -z_plate]) backplate_half(-1);
-else if (part == "backplate_right") translate([0, 0, -z_plate]) backplate_half(1);
+// exported in print orientation: backplate pocket-up, shell back-down
+else if (part == "backplate_left")  translate([0, 0, z_plate + backplate_t]) rotate([180, 0, 0]) backplate_half(-1);
+else if (part == "backplate_right") translate([0, 0, z_plate + backplate_t]) rotate([180, 0, 0]) backplate_half(1);
 else if (part == "seams") seams_view();
 else if (part == "grid_left")  translate([0, 0, -z_grid0]) grid_half(-1);
 else if (part == "grid_right") translate([0, 0, z_grid0 + grid_h]) rotate([180, 0, 0]) grid_half(1);   // flipped: its lap tongue prints on the bed
-else if (part == "backplate_left")  translate([0, 0, -z_plate]) backplate_half(-1);
-else if (part == "backplate_right") translate([0, 0, -z_plate]) backplate_half(1);
+// exported in print orientation: backplate pocket-up, shell back-down
+else if (part == "backplate_left")  translate([0, 0, z_plate + backplate_t]) rotate([180, 0, 0]) backplate_half(-1);
+else if (part == "backplate_right") translate([0, 0, z_plate + backplate_t]) rotate([180, 0, 0]) backplate_half(1);
 else if (part == "bezel_left")  bezel_half(-1);
 else if (part == "bezel_right") bezel_half(1);
-else if (part == "shell_left")  shell_half(-1);
-else if (part == "shell_right") shell_half(1);
+else if (part == "shell_left")  translate([0, 0, shell_d]) rotate([180, 0, 0]) shell_half(-1);
+else if (part == "shell_right") translate([0, 0, shell_d]) rotate([180, 0, 0]) shell_half(1);

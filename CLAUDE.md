@@ -12,6 +12,7 @@ The firmware is a PlatformIO project in `firmware/` (run `pio` commands from the
 - `pio run -e xiao_esp32s3_ota -t upload`: over-the-air update. Needs the sign's "Stay awake" switch on in Home Assistant and `LB_OTA_PASSWORD` in the environment.
 - `pio run -e sim`, then from the repo root `python3 tools/preview.py --out x.gif '<payload>'`: render messages to a GIF with the firmware's own drawing code (needs Pillow).
 - `python3 tools/gen_assets.py`: regenerate the font and icon tables after editing `firmware/assets/*.txt`. CI runs it with `--check`.
+- `python3 tools/make_print_3mf.py`: packs `enclosure/stl/` into `enclosure/lite_brite_ad5m.3mf`, a four-plate Flash Studio project for the Adventurer 5M Pro. Rerun after re-exporting STLs.
 - `python3 tools/check_ha_yaml.py`: checks that the Home Assistant YAML parses.
 - `python3 tools/gen_build_guide.py`: regenerates the step sections of `docs/build-guide.html` (the illustrated build guide) from `tools/build_guide/`. Edit the step modules there, not the HTML.
 - `tools/validate_ha.py --discovery <file>`: validates the scripts, automations, blueprint, payload templates and the discovery payload (`.pio/build/sim/program --discovery`) with a real Home Assistant install. It needs its own Python 3.13+ venv with `pip install homeassistant`; CI runs it.

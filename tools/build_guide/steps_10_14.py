@@ -295,7 +295,7 @@ done</code></pre></li>
             ["Infill", "20 %", ""],
             ["Supports", "none", "Everything prints flat; the slots are short bridges."],
             ["Brim", "3 mm, or none", "The longest halves are 209 mm; a 5 mm brim would push them past the 220 mm bed."],
-            ["Orientation", "bezel face-down, shell back-down, backplate pocket-up, grid halves as exported", "The bezel's face gets the smooth bed finish. The right grid half is exported upside down so its lap tongue is on the bed: don't flip it."],
+            ["Orientation", "as exported, don't rotate", "Every STL comes out in print orientation: bezel face-down, shell back-down, backplate pocket-up, the right grid half upside down so its lap tongue is on the bed. On an Adventurer 5M Pro, open enclosure/lite_brite_ad5m.3mf instead: all four plates are laid out."],
             ["Color", "anything; one color is fine", "Black for the grid gives the crispest pixels. A translucent color (red PLA, natural) lets a lit pixel tint its neighbors faintly; the smoke sheet hides most of it, and a coat of matte black spray paint on the grid removes it entirely."],
         ])}
         <p>Print one bezel half and the left grid half first and test-fit: the sheet should drop into the bezel's pocket with a little play, the grid into the cavity on top of it, and the panel's LEDs into the cells with no force. If the sheet or grid is tight, raise <code>clear</code> by 0.2 and re-export. When the other halves are printed, dry-fit each joint; if one is tight, raise <code>joint_gap</code> by 0.05. Total print time is roughly 14 hours on an Adventurer 5M Pro.</p>
