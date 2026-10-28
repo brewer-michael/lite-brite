@@ -53,8 +53,13 @@ done
 ```
 
 Each piece is split at the middle (`split = true`) into halves of at most
-188 mm, for a 220 mm bed such as the Flashforge Adventurer 5M Pro. The
-split lands on a grid wall. Set `split = false` on a 380 mm bed.
+188 mm, for a 220 mm bed such as the Flashforge Adventurer 5M Pro. Bezel
+and shell halves have alignment pegs and are glued. The backplate halves
+meet at a 12 mm half-thickness lap joint, glued face to face. The grid
+halves are not glued at all: the left half ends in a full cell wall, the
+right half's cells are open on that side and close against it, and once the
+panel is in, its LEDs key both halves and the backplate clamps them. Set
+`split = false` on a 380 mm bed.
 
 ## Printing
 

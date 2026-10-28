@@ -260,6 +260,34 @@ cut_at = 0;   // -D cut_at=<mm> with part = "section_x" or "section_y"
 
 module exploded() { bezel(); translate([0, 0, 20]) grid(); translate([0, 0, 40]) backplate(); translate([0, 0, bezel_d + 60]) shell(); }
 
+
+// Grid halves: the split is at the right face of the center wall, so the left half
+// ends in a full 1.2 mm wall and the right half starts with open cells that close
+// against it. The halves are not glued: the panel's LEDs key both, the backplate
+// presses them.
+module grid_half(side) {
+  intersection() {
+    grid();
+    if (side < 0) translate([-outer_w, -10, -10]) cube([outer_w + grid_wall / 2 - 0.1, outer_h + 20, 100]);   // wall 1.1 mm at the seam
+    else translate([grid_wall / 2 + 0.1, -10, -10]) cube([outer_w, outer_h + 20, 100]);                    // 0.2 mm gap when assembled
+  }
+}
+// Backplate halves: a 12 mm half-thickness lap at the seam, glued face to face.
+lap_w = 12;
+module backplate_half(side) {
+  zmid = z_plate + backplate_t / 2;
+  difference() {
+    intersection() {
+      backplate();
+      if (side < 0) translate([-outer_w, -10, -10]) cube([outer_w + lap_w / 2, outer_h + 20, 100]);
+      else translate([-lap_w / 2, -10, -10]) cube([outer_w, outer_h + 20, 100]);
+    }
+    // left keeps the back half of the overlap, right keeps the front half (with the pocket)
+    if (side < 0) translate([-lap_w / 2 - eps, -10, z_plate - 1]) cube([lap_w + 2 * eps, outer_h + 20, backplate_t / 2 + 1]);
+    else translate([-lap_w / 2 - eps, -10, zmid]) cube([lap_w + 2 * eps, outer_h + 20, backplate_t]);
+  }
+}
+
 // ---- splitting ------------------------------------------------------------
 module half(side, d) {
   intersection() {
@@ -282,10 +310,11 @@ else if (part == "section_y") assembly("y", cut_at);
 else if (part == "bezel") bezel();
 else if (part == "grid") translate([0, 0, -z_grid0]) grid();
 else if (part == "backplate") translate([0, 0, -z_plate]) backplate();
-else if (part == "grid_left")  translate([0, 0, -z_grid0]) half(-1, 100) grid();
-else if (part == "grid_right") translate([0, 0, -z_grid0]) half( 1, 100) grid();
-else if (part == "backplate_left")  translate([0, 0, -z_plate]) half(-1, 100) backplate();
-else if (part == "backplate_right") translate([0, 0, -z_plate]) half( 1, 100) backplate();
+else if (part == "grid_left")  translate([0, 0, -z_grid0]) grid_half(-1);
+else if (part == "grid_right") translate([0, 0, -z_grid0]) grid_half(1);
+else if (part == "backplate_left")  translate([0, 0, -z_plate]) backplate_half(-1);
+else if (part == "backplate_right") translate([0, 0, -z_plate]) backplate_half(1);
+else if (part == "seam") { grid_half(-1); grid_half(1); translate([0, 0, 12]) { backplate_half(-1); backplate_half(1); } }
 else if (part == "shell") shell();
 else if (part == "bezel_left")  split_piece(-1, bezel_d, bezel_pegs()) bezel();
 else if (part == "bezel_right") split_piece( 1, bezel_d, bezel_pegs()) bezel();
