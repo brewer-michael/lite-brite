@@ -18,13 +18,17 @@ but the 8 × 32 strip reads much better.
 
 ## Parts
 
+Links, quantities and prices for everything below are in the
+[bill of materials](bom.md); the step-by-step assembly is in the
+[build guide](build-guide-breadboard.md).
+
 | Part | Example | Why |
 | --- | --- | --- |
 | Microcontroller | Seeed Studio XIAO ESP32-S3 | Wi-Fi, USB-C, built-in LiPo charger, low deep-sleep current |
 | LED panel | 8 × 32 WS2812B flexible matrix, 10 mm pitch (320 × 80 mm) | Bright, readable, cheap, one data wire |
 | Motion sensor | AM312 mini PIR | Runs on 3.3 V and draws about 15 µA, so it can stay on while the sign sleeps |
 | Battery | 1S Li-ion/LiPo **with protection circuit**, 3000-6000 mAh | e.g. two 18650 cells in a protected parallel holder, or a flat 5000 mAh pouch |
-| LED power switch | AO3401A P-MOSFET + 2N7002 N-MOSFET (SOT-23) | The panel draws ~180 mA even when dark, so it must be switched off |
+| LED power switch | AO3401A P-MOSFET (SOT-23, on a breakout board) + 2N7000 N-MOSFET (TO-92; the SOT-23 2N7002 is the same part for a custom PCB) | The panel draws ~180 mA even when dark, so it must be switched off |
 | Resistors | 2 × 100 kΩ, 10 kΩ, 470 Ω, 2 × 470 kΩ | Switch biasing, data line, battery divider |
 | Capacitors | 1000 µF 6.3 V electrolytic, 3 × 100 nF | Panel supply reservoir, soft-start, PIR and ADC decoupling |
 | Optional | Slide switch in the battery lead, smoked or frosted acrylic diffuser | Storage/shipping; much nicer-looking text |
@@ -45,9 +49,9 @@ the ESP32-S3) to wake the chip from deep sleep.
 | D0 | 1 | PIR `OUT` |
 | D1 | 2 | Battery divider midpoint |
 | D3 | 4 | 470 Ω resistor → panel `DIN` |
-| D4 | 5 | LED switch control (2N7002 gate) |
+| D4 | 5 | LED switch control (2N7000 gate) |
 | 3V3 | | PIR `VCC` |
-| GND | | PIR `GND`, divider bottom, 2N7002 source, panel `GND` |
+| GND | | PIR `GND`, divider bottom, 2N7000 source, panel `GND` |
 | BAT+ pad (underside) | | Battery +, AO3401A source, divider top |
 | BAT− pad (underside) | | Battery − |
 
@@ -61,7 +65,7 @@ the ESP32-S3) to wake the chip from deep sleep.
                10 kΩ                 └─────┬─────┘
                  │ D                       │ D
            ┌─────┴─────┐                   ├──────────► panel +V   (red)
- D4 ── G ──┤  2N7002   │                1000 µF
+ D4 ── G ──┤  2N7000   │                1000 µF
  (GPIO5)   └─────┬─────┘                   │
     │            │ S                      GND ────────► panel GND  (white)
   100 kΩ        GND
@@ -79,7 +83,7 @@ the ESP32-S3) to wake the chip from deep sleep.
 ```
 
 How the switch works: D4 low (or floating while the chip sleeps, thanks to
-the 100 kΩ pull-down) keeps the 2N7002 off, so the 100 kΩ pull-up holds the
+the 100 kΩ pull-down) keeps the 2N7000 off, so the 100 kΩ pull-up holds the
 AO3401A's gate at the battery voltage and the panel is unpowered. D4 high
 pulls the gate down through the 10 kΩ and the panel switches on. The 100 nF
 across gate and source slows the switch-on to about a millisecond, so
@@ -111,6 +115,8 @@ Notes:
 - A diffuser makes the biggest difference to how friendly the sign looks: a
   sheet of smoked or frosted acrylic 5-10 mm in front of the LEDs blends the
   dots into smooth letters. Smoked acrylic also gives a black background.
+  The 3D-printed case in [`enclosure/`](../enclosure/README.md) holds one
+  6 mm in front of the panel.
 - Mount the sign at eye level where someone walking in faces it. The PIR's
   field of view (about 100°, 3-5 m) should cover the doorway.
 - Power up with USB connected and open the serial monitor

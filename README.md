@@ -38,8 +38,14 @@ showing. [docs/power.md](docs/power.md) has the numbers.
 When she arrives home, the sign flashes a large, bright, friendly message
 telling her to put her keys away first:
 
-1. Build the sign ([docs/hardware.md](docs/hardware.md)).
-2. Flash the firmware (below).
+1. Build the sign: the step-by-step guide is
+   [docs/build-guide.html](docs/build-guide.html) (open it in a browser;
+   supplies with links, breadboard first, then perfboard and the 3D-printed
+   case). Reference docs: [parts](docs/bom.md),
+   [breadboard](docs/build-guide-breadboard.md),
+   [permanent build](docs/build-guide-final.md).
+2. Flash the firmware ([docs/programming-guide.md](docs/programming-guide.md),
+   or the short version below).
 3. Set up Home Assistant and add the keys-away automation
    ([homeassistant/README.md](homeassistant/README.md)).
 
@@ -52,6 +58,7 @@ reminders (trash night, umbrella, packages) work the same way; see
 
 ## Flashing the firmware
 
+The [programming guide](docs/programming-guide.md) has the long version.
 You need [PlatformIO](https://platformio.org/) (the VS Code extension or
 `pip install platformio`).
 
@@ -78,7 +85,8 @@ go over Wi-Fi: turn on the sign's **Stay awake** switch in Home Assistant, then
 | [`firmware/src/sim/`](firmware/src/sim) | Desktop simulator |
 | [`firmware/assets/`](firmware/assets) | The font and icons as editable ASCII art |
 | [`homeassistant/`](homeassistant) | Scripts, blueprint, example automations, dashboard card |
-| [`docs/`](docs) | [Hardware](docs/hardware.md), [first power-up](docs/bring-up.md), [power](docs/power.md), [MQTT API](docs/mqtt-api.md) |
+| [`docs/`](docs) | [Build guide (HTML)](docs/build-guide.html), [bill of materials](docs/bom.md), [build guide part 1 (breadboard)](docs/build-guide-breadboard.md) and [part 2 (perfboard and case)](docs/build-guide-final.md), [programming guide](docs/programming-guide.md), [hardware reference](docs/hardware.md), [first power-up checklist](docs/bring-up.md), [power](docs/power.md), [MQTT API](docs/mqtt-api.md) |
+| [`enclosure/`](enclosure) | Parametric OpenSCAD model of the 3D-printed case |
 | [`tools/`](tools) | Asset generator and GIF previewer |
 
 ## Development
