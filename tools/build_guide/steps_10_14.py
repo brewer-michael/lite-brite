@@ -238,7 +238,7 @@ def fig_case_exploded():
         s += f'<path d="M{x + w} {y} l{d} -{d} v{h} l-{d} {d} Z" fill="{fill}" opacity="0.5" stroke="#333"/>'
         s += t(x + w / 2, y + h + 16, label, 10, "middle", weight=600)
         return s
-    b += slab(40, 70, 300, 90, 30, "#3c3f47", "Bezel: 368 × 99 × 13 mm")
+    b += slab(40, 70, 300, 90, 30, "#3c3f47", "Bezel 14 mm · grid 6.2 · backplate 2.8")
     b += f'<rect x="62" y="84" width="248" height="62" fill="#0d0d10"/>'
     b += f'<rect x="58" y="80" width="256" height="70" fill="#556" opacity="0.5"/>' + t(186, 118, "acrylic + LED panel fill the face", 9, "middle", "#ddd")
     b += f'<circle cx="326" cy="115" r="4" fill="#111" stroke="#888"/>' + t(326, 136, "PIR", 7, "middle", "#ddd")
@@ -274,31 +274,31 @@ def fig_inserts():
 
 
 S14 = step("s14", 14, "Print the case", f"""
-        {needs(["a 3D printer with at least a 200 × 110 mm bed (or a print service)", "~200 g PETG or PLA", "8 × M3 × 20 screws, 2 × M2.5 × 8 with nuts", "OpenSCAD (free) to export the STLs"])}
-        <p>The case is a parametric OpenSCAD model in the repo, <code>enclosure/lite_brite_enclosure.scad</code>. Every dimension that depends on your parts is a variable at the top of the file: panel size, acrylic size, battery thickness, where the board and the PIR go. The defaults match this build exactly: a bar 368 × 99 × 29 mm in <b>two pieces</b>. The <b>bezel</b> (13 mm) holds the acrylic and the LED panel; the <b>shell</b> (16 mm) is an open tray with a closed back: the board, battery and PIR lie flat in it, and it screws onto the bezel from the back with eight M3 × 20. The panel fills the face; the right end cap carries the PIR, the USB-C port and the power switch come out of the left end wall. The file also renders the assembled sign with every part modeled at its real size (<code>part = "assembled"</code>) and cross-sections through it (<code>part = "section_x"</code> with <code>cut_at</code>), which is how the clearances were checked. If you use the 6600 mAh 18650 pack instead, set <code>bay_depth = 22</code>.</p>
+        {needs(["a 3D printer with at least a 200 × 110 mm bed (or a print service)", "~240 g PETG or PLA, some of it black", "8 × M3 × 20 screws, 2 × M2.5 × 8 with nuts", "OpenSCAD (free) to export the STLs"])}
+        <p>The case is a parametric OpenSCAD model in the repo, <code>enclosure/lite_brite_enclosure.scad</code>. Every dimension that depends on your parts is a variable at the top of the file: panel size, acrylic size, battery thickness, where the board and the PIR go. The defaults match this build exactly: a bar 368 × 99 × 30 mm in <b>four pieces</b>. The <b>bezel</b> (14 mm) is the lip and the pocket for the smoke sheet, with a cavity behind it. Into that cavity go the <b>grid</b>, a 32 × 8 lattice of 10 mm cells 6.2 mm tall, and the <b>backplate</b>, a 2.8 mm plate with a 0.8 mm pocket exactly the PCB's size. The flexible panel is sandwiched between them: each LED sits in its own cell, so the panel can't slide, and the grid in front and the plate behind keep it flat. That is how the published 8 × 32 builds mount this panel; tape alone doesn't. The <b>shell</b> (16 mm) is the open tray the board, battery and PIR lie flat in, with a closed back and the keyholes; its eight M3 × 20 screws clamp the whole stack to the bezel. The right end cap carries the PIR, the USB-C port and the power switch come out of the left end wall. The file renders the assembled sign with every part at real size (<code>part = "assembled"</code>) and cross-sections through it (<code>part = "section_x"</code> with <code>cut_at</code>), which is how the clearances were checked.</p>
         {fig_case_exploded()}
         <h3>Export the STLs</h3>
         <ol>
           <li>Install <a href="https://openscad.org/">OpenSCAD</a> and open the <code>.scad</code> file.</li>
-          <li>In the Customizer panel (Window → Customizer), set <code>part</code> to <code>bezel_left</code>, press <b>F6</b> (render; 10-30 s), then <b>File → Export → STL</b>. Repeat for <code>bezel_right</code>, <code>shell_left</code>, <code>shell_right</code>.</li>
+          <li>In the Customizer panel (Window → Customizer), set <code>part</code> to <code>bezel_left</code>, press <b>F6</b> (render; 10-30 s), then <b>File → Export → STL</b>. Repeat for <code>bezel_right</code>, <code>grid_left</code>, <code>grid_right</code>, <code>backplate_left</code>, <code>backplate_right</code>, <code>shell_left</code>, <code>shell_right</code>.</li>
           <li>Or, in a terminal in the <code>enclosure</code> folder:
-<pre><code>for p in bezel_left bezel_right shell_left shell_right; do
+<pre><code>for p in bezel_left bezel_right grid_left grid_right backplate_left backplate_right shell_left shell_right; do
   openscad -o "$p.stl" -D "part=\\"$p\\"" lite_brite_enclosure.scad
 done</code></pre></li>
-          <li>Bed 380 mm or longer? Set <code>split = false</code> and export <code>bezel</code> and <code>shell</code> as single pieces.</li>
+          <li>Bed 380 mm or longer? Set <code>split = false</code> and export <code>bezel</code>, <code>grid</code>, <code>backplate</code> and <code>shell</code> as single pieces.</li>
         </ol>
         <h3>Slice and print</h3>
         {table(["Setting", "Value", "Why"], [
             ["Material", "PETG, or PLA", "PETG warps less over 170 mm and tolerates a sunny hallway; PLA is fine indoors."],
             ["Layer height", "0.2 mm", ""],
-            ["Walls", "3 perimeters", "The bezel's lip and the shell's posts take screws."],
+            ["Walls", "3 perimeters", "The grid's 1 mm cell walls print as two perimeters; the bezel and posts take screws."],
             ["Infill", "20 %", ""],
-            ["Supports", "none", "The bezel's ledges have 45° undersides; the slots are short bridges."],
+            ["Supports", "none", "Everything prints flat; the slots are short bridges."],
             ["Brim", "5 mm", "Long flat parts lift at the corners without it."],
-            ["Orientation", "bezel face-down, shell back-down", "The visible face of the bezel gets the smooth bed finish."],
-            ["Color", "bezel: dark; shell: anything", "Only the bezel shows."],
+            ["Orientation", "bezel face-down, grid either way, backplate pocket-up, shell back-down", "The visible face of the bezel gets the smooth bed finish."],
+            ["Color", "bezel and grid: black; the rest: anything", "The grid walls sit right behind the sheet; black keeps the cells crisp and stops light bleeding between pixels."],
         ])}
-        <p>Print one bezel half first and test-fit the acrylic (it should drop into the pocket with a little play) and the LED panel (into the cavity behind the ledges) before printing the rest. If it's tight, raise <code>clear</code> by 0.2 and re-export; if the halves' pegs don't go in, <code>peg_clear</code>. Total print time is roughly 11 hours on an Adventurer 5M Pro.</p>
+        <p>Print one bezel half and one grid half first and test-fit the sheet, the grid and the panel (the panel's LEDs should drop into the cells with no force) (it should drop into the pocket with a little play) and the LED panel (into the cavity behind the ledges) before printing the rest. If it's tight, raise <code>clear</code> by 0.2 and re-export; if the halves' pegs don't go in, <code>peg_clear</code>. Total print time is roughly 14 hours on an Adventurer 5M Pro.</p>
         {fig_inserts()}
         <h3>Screws</h3>
         <p>Eight M3 × 20 go in from the back of the shell: four through the end-cap guide posts and four through the thick top and bottom walls, each cutting its own thread in the bezel's 2.5 mm holes (fine for an assembly that happens once). Their heads sit half-recessed in the back; the sign hangs on the keyhole screws, not on them. The perfboard is held by two M2.5 × 8 from the back with nuts on top, or simply foam tape. If you'd rather have metal threads in the bezel, set <code>screw_hole_d = 4.0</code>, re-export, and press in heat-set inserts as shown.</p>

@@ -1,40 +1,46 @@
-// lite-brite enclosure: a two-piece stock-ticker bar
+// lite-brite enclosure: a stock-ticker bar in four printed pieces
 //
-//   bezel  (front, 13 mm)  lip, 3 mm acrylic, 5 mm gap, the LED panel
-//   shell  (back, 16 mm)   open tray: board, battery and PIR lie flat in it,
-//                          closed 3 mm back wall with keyhole hangers
+//   bezel     (front, 14 mm)  lip, the 3 mm smoke sheet, then the cavity for the stack below
+//   grid      (6.2 mm)        32 x 8 lattice of 10 mm cells; every LED sits in its own cell
+//   backplate (2.8 mm)        rigid plate with a pocket the flexible PCB lies in
+//   shell     (back, 16 mm)   open tray: board, battery and PIR lie flat in it; closed back
+//                             wall with keyhole hangers
 //
-// 368 x 99 x 29 mm. The panel fills the face. The right end cap carries
-// the PIR; the USB-C port and the power switch come out of the left end.
-// Eight M3 x 20 screws go from the back through the shell into the bezel.
+// The panel is sandwiched between the grid and the backplate, which is how
+// the published 8x32 builds keep a flexible panel flat and keyed: it cannot
+// slide (256 LEDs in 256 cells), bow forward (grid) or bow back (plate).
 //
-// part = "assembled" shows the case with every component modeled at its
-// real size (acrylic, panel, perfboard, XIAO, USB-C, capacitor, pouch
-// cell, PIR, screws). part = "section_x" / "section_y" with cut_at = <mm>
-// cut through it so the clearances can be checked; part = "open" is the
-// bezel with everything in place and the shell removed.
+// 368 x 99 x 30 mm. The right end cap carries the PIR; USB-C and the power
+// switch come out of the left end. Eight M3 x 20 screws go from the back
+// through the shell into the bezel and clamp the whole stack.
 //
-// Each printed piece is split at the middle by default (split = true) into
-// 188 mm halves with alignment pegs, for a 220 mm bed; glue the halves.
+// part = "assembled" shows everything at real size; "section_x" / "section_y"
+// with cut_at = <mm> cut through it; "open" is the bezel stack without the shell.
 //
+// Each piece is split at the middle (split = true) for a 220 mm bed.
 //   openscad -o bezel_left.stl -D 'part="bezel_left"' lite_brite_enclosure.scad
-//   (and bezel_right, shell_left, shell_right)
+//   (bezel_right, shell_left, shell_right, grid_left, grid_right, backplate_left, backplate_right)
 //
 // x along the sign (0 at the middle), y up (0 at the bottom edge), z from the
 // front face (0) towards the wall. All dimensions mm.
 
 /* [What to render] */
-part = "assembled"; // ["assembled", "open", "exploded", "section_x", "section_y", "bezel", "shell", "bezel_left", "bezel_right", "shell_left", "shell_right"]
+part = "assembled"; // ["assembled", "open", "exploded", "section_x", "section_y", "bezel", "shell", "grid", "backplate", "bezel_left", "bezel_right", "shell_left", "shell_right", "grid_left", "grid_right", "backplate_left", "backplate_right"]
 split = true;
 
 /* [LED panel and diffuser] */
 panel_w = 320;
 panel_h = 80;
-panel_t = 3;        // flexible panel including the LEDs
+fpc_t = 0.8;        // the flexible PCB itself
+led_h = 1.6;        // LED height above the PCB
+panel_t = fpc_t + led_h;
 diffuser_w = 305;   // a 12 x 12 in smoke grey sheet cut to 305 x 86; the two outer LED columns sit behind the bezel
 diffuser_h = 86;
 diffuser_t = 3;
-led_gap = 5;
+grid_wall = 1;      // pixel grid: 10 mm cells, walls between the LED rows and columns
+grid_clear = 0.2;   // grid outer size = panel size + this
+backplate_t = 2.8;  // rigid plate behind the panel, with a pocket the PCB lies in
+pocket_d = 0.8;     // pocket depth = fpc_t
 
 /* [Walls] */
 wall = 2.4;         // end walls
@@ -82,7 +88,11 @@ eps = 0.01;
 outer_w = panel_w + 2 * clear + 6 + 2 * end_band + 2 * wall;   // the panel cavity sets the length, not the acrylic
 outer_h = diffuser_h + 2 * clear + 2 * rail;
 yc = outer_h / 2;
-bezel_d = lip + diffuser_t + led_gap + panel_t;      // 13
+z_grid0 = lip + diffuser_t;                           // grid front face, against the sheet (5)
+grid_h = 6.2;                                         // sheet back to PCB front: the LEDs sit inside the cells
+z_fpc = z_grid0 + grid_h;                             // PCB front (11.2)
+z_plate = z_fpc + fpc_t - pocket_d;                   // backplate front (11.2)
+bezel_d = z_plate + backplate_t;                      // 14
 shell_d = back_t + bay_depth;                        // 15.4
 pocket_w = diffuser_w + 2 * clear;   // acrylic pocket, just behind the lip
 cav_w = panel_w + 2 * clear + 6;     // panel cavity behind the acrylic (327: the panel is wider than the acrylic)
@@ -109,7 +119,8 @@ z_xiao_top = z_board - header_h - xiao_t;           // top face of the XIAO pcb
 z_xiao_shield = z_xiao_top - xiao_shield;           // top of the shield = closest point to the panel
 z_usb0 = z_xiao_top - usb_h;                        // USB-C receptacle spans z_usb0 .. z_xiao_top
 
-echo(str("outer ", outer_w, " x ", outer_h, " x ", bezel_d + shell_d, " mm; halves ", outer_w / 2 + peg_len / 2, " mm"));
+echo(str("outer ", outer_w, " x ", outer_h, " x ", bezel_d + shell_d, " mm; bezel ", bezel_d, "; halves ", outer_w / 2 + peg_len / 2, " mm"));
+echo(str("stack: lip ", lip, " | sheet ", diffuser_t, " | grid ", grid_h, " (LEDs ", led_h, " tall inside) | pcb ", fpc_t, " in a ", pocket_d, " pocket | backplate ", backplate_t));
 echo(str("bay headroom: XIAO shield at ", z_xiao_shield, " mm from the panel (needs > 0); USB-C slot z ", z_usb0, "..", z_xiao_top, " of ", shell_d));
 
 function cap_screws() = [[-band_xc + 2.5, 10], [band_xc - 2.5, 10], [-band_xc + 2.5, outer_h - 10], [band_xc - 2.5, outer_h - 10]];
@@ -119,30 +130,36 @@ function shell_pegs() = [[rail / 2, shell_d / 2], [outer_h - rail / 2, shell_d /
 function board_holes() = [[pp_x - pp_hole_spacing / 2, pp_y], [pp_x + pp_hole_spacing / 2, pp_y]];
 
 // ---- bezel ----------------------------------------------------------------
-module ledge(y, dir) {
-  depth = 3;
-  z0 = lip + diffuser_t;
-  hull() {
-    translate([-cav_w / 2, dir > 0 ? y : y - eps, z0]) cube([cav_w, eps, led_gap]);
-    translate([-cav_w / 2, dir > 0 ? y : y - depth, z0 + depth]) cube([cav_w, depth, led_gap - depth]);
+module bezel() {
+  difference() {
+    translate([-outer_w / 2, 0, 0]) cube([outer_w, outer_h, bezel_d]);
+    translate([-win_w / 2, yc - win_h / 2, -1]) cube([win_w, win_h, lip + 2]);                      // window
+    translate([-pocket_w / 2, cav_y0, lip]) cube([pocket_w, cav_h, diffuser_t + eps]);              // sheet pocket
+    translate([-cav_w / 2, cav_y0, z_grid0]) cube([cav_w, cav_h, bezel_d]);                         // grid + panel + backplate cavity
+    translate([band_xc, yc, -1]) cylinder(d = pir_hole_d, h = bezel_d + 2);                        // PIR lens
+    translate([band_xc - pir_pocket / 2, yc - pir_pocket / 2, 1.5]) cube([pir_pocket, pir_pocket, bezel_d]);
+    for (p = concat(cap_screws(), wall_screws())) translate([p[0], p[1], bezel_d - screw_depth]) cylinder(d = screw_hole_d, h = screw_depth + 1);
   }
 }
 
-module bezel() {
-  difference() {
-    union() {
-      difference() {
-        translate([-outer_w / 2, 0, 0]) cube([outer_w, outer_h, bezel_d]);
-        translate([-win_w / 2, yc - win_h / 2, -1]) cube([win_w, win_h, lip + 2]);
-        translate([-pocket_w / 2, cav_y0, lip]) cube([pocket_w, cav_h, diffuser_t + eps]);          // acrylic pocket
-        translate([-cav_w / 2, cav_y0, lip + diffuser_t]) cube([cav_w, cav_h, bezel_d]);            // panel cavity, wider
-      }
-      ledge(cav_y0, 1);
-      ledge(cav_y0 + cav_h, -1);
-    }
-    translate([band_xc, yc, -1]) cylinder(d = pir_hole_d, h = bezel_d + 2);
-    translate([band_xc - pir_pocket / 2, yc - pir_pocket / 2, 1.5]) cube([pir_pocket, pir_pocket, bezel_d]);
-    for (p = concat(cap_screws(), wall_screws())) translate([p[0], p[1], bezel_d - screw_depth]) cylinder(d = screw_hole_d, h = screw_depth + 1);
+// ---- pixel grid: 32 x 8 cells of 10 mm, printed in two halves -------------
+grid_w = panel_w + grid_clear;
+grid_hh = panel_h + grid_clear;
+module grid() {
+  translate([0, 0, z_grid0]) difference() {
+    translate([-grid_w / 2, yc - grid_hh / 2, 0]) cube([grid_w, grid_hh, grid_h]);
+    for (c = [0 : 31]) for (r = [0 : 7])
+      translate([-panel_w / 2 + c * 10 + grid_wall / 2, yc - panel_h / 2 + r * 10 + grid_wall / 2, -1])
+        cube([10 - grid_wall, 10 - grid_wall, grid_h + 2]);
+  }
+}
+
+// ---- backplate: fills the cavity, pocket for the PCB, notches for the panel's leads
+module backplate() {
+  translate([0, 0, z_plate]) difference() {
+    translate([-cav_w / 2 + clear / 2, cav_y0 + clear / 2, 0]) cube([cav_w - clear, cav_h - clear, backplate_t]);
+    translate([-(panel_w + 0.6) / 2, yc - (panel_h + 0.6) / 2, -1]) cube([panel_w + 0.6, panel_h + 0.6, pocket_d + 1]);   // PCB pocket
+    for (sx = [-1, 1]) translate([sx * (panel_w / 2 - 4) - 7, yc - 6, -1]) cube([14, 12, backplate_t + 2]);               // lead notches at both ends
   }
 }
 
@@ -185,10 +202,10 @@ module shell() {
 
 // ---- the parts inside, at real size (bezel coordinates, z from the front face) ----------
 module acrylic_body() { translate([-diffuser_w / 2, yc - diffuser_h / 2, lip]) cube([diffuser_w, diffuser_h, diffuser_t]); }
-module panel_body() { translate([-panel_w / 2, yc - panel_h / 2, lip + diffuser_t + led_gap]) cube([panel_w, panel_h, panel_t]); }
+module panel_body() { translate([-panel_w / 2, yc - panel_h / 2, z_fpc]) cube([panel_w, panel_h, fpc_t]); }
 module leds_body() {
   for (c = [0 : 31]) for (r = [0 : 7])
-    translate([-panel_w / 2 + 5 + c * 10 - 2.5, yc - panel_h / 2 + 5 + r * 10 - 2.5, lip + diffuser_t + led_gap - 0.5]) cube([5, 5, 0.5]);
+    translate([-panel_w / 2 + 5 + c * 10 - 2.5, yc - panel_h / 2 + 5 + r * 10 - 2.5, z_fpc - led_h]) cube([5, 5, led_h]);
 }
 module perfboard_body() { translate([0, 0, bezel_d]) translate([pp_x - pp_w / 2, pp_y - pp_h / 2, z_board]) cube([pp_w, pp_h, pp_t]); }
 xiao_x0 = bay_x0 - xiao_nest;    // XIAO's left edge, nested into the wall; the USB-C face ends up 0.3 mm inside the outer face
@@ -227,6 +244,8 @@ module assembly(axis = "none", at = 0, with_shell = true) {
   if (with_shell) color("SteelBlue") clip(axis, at) translate([0, 0, bezel_d]) shell();
   color("LightSteelBlue", 0.6)   clip(axis, at) acrylic_body();
   color("black")                 clip(axis, at) panel_body();
+  color("#303030")               clip(axis, at) grid();
+  color("Sienna")                clip(axis, at) backplate();
   color("orange")                clip(axis, at) leds_body();
   color("DarkGreen")             clip(axis, at) perfboard_body();
   color("black")                 clip(axis, at) xiao_body();
@@ -239,7 +258,7 @@ module assembly(axis = "none", at = 0, with_shell = true) {
 }
 cut_at = 0;   // -D cut_at=<mm> with part = "section_x" or "section_y"
 
-module exploded() { bezel(); translate([0, 0, bezel_d + 30]) shell(); }
+module exploded() { bezel(); translate([0, 0, 20]) grid(); translate([0, 0, 40]) backplate(); translate([0, 0, bezel_d + 60]) shell(); }
 
 // ---- splitting ------------------------------------------------------------
 module half(side, d) {
@@ -261,6 +280,12 @@ else if (part == "exploded") exploded();
 else if (part == "section_x") assembly("x", cut_at);
 else if (part == "section_y") assembly("y", cut_at);
 else if (part == "bezel") bezel();
+else if (part == "grid") translate([0, 0, -z_grid0]) grid();
+else if (part == "backplate") translate([0, 0, -z_plate]) backplate();
+else if (part == "grid_left")  translate([0, 0, -z_grid0]) half(-1, 100) grid();
+else if (part == "grid_right") translate([0, 0, -z_grid0]) half( 1, 100) grid();
+else if (part == "backplate_left")  translate([0, 0, -z_plate]) half(-1, 100) backplate();
+else if (part == "backplate_right") translate([0, 0, -z_plate]) half( 1, 100) backplate();
 else if (part == "shell") shell();
 else if (part == "bezel_left")  split_piece(-1, bezel_d, bezel_pegs()) bezel();
 else if (part == "bezel_right") split_piece( 1, bezel_d, bezel_pegs()) bezel();

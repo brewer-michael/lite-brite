@@ -51,7 +51,7 @@ Optional at this stage:
 | 22 | 1 m | **20 AWG stranded silicone wire**, red and black | [Amazon](https://www.amazon.com/s?k=20+awg+silicone+wire+red+black) | $8 | Panel power leads: the panel can pull over an amp. |
 | 23 | 1 | **SPDT slide switch**, breadboard-friendly | [Adafruit 805](https://www.adafruit.com/product/805) | $0.95 | Battery disconnect for storage. |
 | 24 | 1 | **Smoke grey polycarbonate or acrylic, 3 mm, 12 × 12 in sheet**, cut to 305 × 86 mm | [Amazon](https://www.amazon.com/s?k=smoke+grey+polycarbonate+sheet+12x12+3mm) · [TAP Plastics](https://www.tapplastics.com/) | $8-15 | Hides the panel when off; lit text reads as crisp dots. 305 mm hides the outermost LED column at each end (30 of 32 show). A 12 × 24 in sheet ($25-30) gives the full 326 mm; set `diffuser_w = 326` in the case file. Frosted instead of smoke blends the dots into strokes. |
-| 25 | ~250 g | **PLA or PETG filament** | any | $6 | For the two-part case in [`enclosure/`](../enclosure/README.md). |
+| 25 | ~250 g | **PLA or PETG filament**, some of it black | any | $6 | Bezel, pixel grid, backplate and shell in [`enclosure/`](../enclosure/README.md). |
 | 26 | 10 | **M3 × 20 mm screws** × 8, plus 2 × M2.5 × 8 with nuts | [Amazon](https://www.amazon.com/s?k=M3+screw+assortment+kit) | $5 | Self-tapping into the bezel's 2.5 mm printed holes, from the back of the shell; the M2.5 hold the perfboard. Heat-set inserts are optional (`screw_hole_d = 4.0` in the SCAD). |
 | 27 | 1 | **Heat-shrink tubing assortment** | [Amazon](https://www.amazon.com/s?k=heat+shrink+tubing+kit) | $7 | |
 | 28 | 1 | **Double-sided foam tape** (3M VHB or similar) and a few small cable ties | any | $5 | Panel, battery and PIR mounting. |

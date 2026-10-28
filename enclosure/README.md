@@ -1,38 +1,45 @@
 # Enclosure
 
-A two-piece wall-hung ticker bar for the 8 × 32 panel, as a parametric
+A wall-hung ticker bar for the 8 × 32 panel, as a parametric
 [OpenSCAD](https://openscad.org/) model: [`lite_brite_enclosure.scad`](lite_brite_enclosure.scad).
 Exported STLs for the default build are in [`stl/`](stl).
 
 ```
- 368 mm long · 99 mm tall · 29 mm deep
+ 368 mm long · 99 mm tall · 30 mm deep
 
- front                                                 back
- ┌──────────────────────────────┐ ┌─────────────────────────┐
- │ lip │ acrylic │ 5 mm │ panel │ │   13 mm bay   │ back 3  │
- └──────────────────────────────┘ └─────────────────────────┘
-        bezel (13 mm)                   shell (16 mm)
+ front                                                              back
+ ┌─────┬───────┬───────────┬─────┬───────────┐ ┌──────────────────────┐
+ │ lip │ sheet │   grid    │ pcb │ backplate │ │  13 mm bay  │ back 3 │
+ │  2  │   3   │ 6.2, LEDs │ 0.8 │    2.8    │ │             │        │
+ └─────┴───────┴───────────┴─────┴───────────┘ └──────────────────────┘
+                  bezel (14 mm)                        shell (16 mm)
 ```
+
+Four printed pieces:
 
 | Piece | What it does |
 | --- | --- |
-| **Bezel** (front) | The lip with the window, a pocket for the 305 × 86 × 3 mm sheet (cut from a 12 × 12 in smoke grey sheet), chamfered ledges that set the 5 mm LED gap, the wider 327 mm cavity the panel sits in behind the sheet, the PIR hole and pocket in the right end cap, 8 screw holes. The sheet is 15 mm shorter than the panel, so the outermost LED column at each end sits behind the bezel: 30 of 32 columns show. For a full-width sheet set `diffuser_w = 326`. |
-| **Shell** (back) | An open tray: the perfboard lies against the left end (the XIAO's USB-C end nests into a pocket in that wall so the port is flush; the switch slot is above it), the pouch cell lies between two ribs that press the panel against the bezel's ledges, the PIR's wires come in at the right. Closed back wall with two keyholes 200 mm apart. Eight M3 × 20 go through it into the bezel. |
+| **Bezel** (front, 14 mm) | The lip with the 299 × 74 mm window, a pocket for the 305 × 86 × 3 mm smoke sheet (cut from a 12 × 12 in sheet), and the 327 × 87 mm cavity behind it for the stack. PIR hole and pocket in the right end cap; 8 screw holes. |
+| **Grid** (6.2 mm) | A 32 × 8 lattice of 10 mm cells with 1 mm walls, the size of the panel. It lies on the back of the sheet; the panel lies on it LEDs-down and every LED drops into its own cell. Print it black. |
+| **Backplate** (2.8 mm) | A rigid plate that fills the cavity, with a 0.8 mm pocket exactly the PCB's size and notches at both ends for the panel's leads. |
+| **Shell** (back, 16 mm) | An open tray: the perfboard lies against the left end (USB-C and switch out of that wall), the pouch cell between two ribs, the PIR's wires in from the right. Closed back wall with two keyholes 200 mm apart. Eight M3 × 20 through it into the bezel clamp the whole stack. |
 
-The panel fills the face; the only border is a 6 mm rail above and below
-the acrylic and an 18 mm end cap at each end. The bay is 13 mm deep, sized
-for the flat 2500 mAh pouch cell (7 mm) and a XIAO soldered flat to the
-perfboard (no female headers).
+**Why the grid and plate.** The panel is a flexible PCB and hangs
+vertically. Tape on its edges would let it sag and slide. Every published
+8 × 32 case does the same thing: a pixel grid in front keys all 256 LEDs
+into cells so the panel cannot shift or bow forward, and a flat plate
+behind stops it bowing back. The sheet is 15 mm shorter than the panel, so
+the outermost LED column at each end sits behind the bezel: 30 of 32 columns
+show. For a full-width sheet set `diffuser_w = 326`.
 
 ## Checked against the real parts
 
-`part = "assembled"` renders the case with the acrylic, panel, perfboard,
-XIAO (with its shield and USB-C receptacle), 1000 µF, pouch cell, PIR and
-screws modeled at their real sizes. `part = "section_x"` with
-`cut_at = <mm>` cuts through it (the XIAO at −175, the battery at 15, the
-PIR at 172.5); `part = "section_y"` with `cut_at = 49.5` cuts along the
-length. Those cuts are how the clearances were set: the XIAO's shield is
-3.9 mm from the panel, the battery 6 mm, the capacitor 2.4 mm.
+`part = "assembled"` renders the case with the sheet, grid, panel (PCB and
+LEDs), backplate, perfboard, XIAO (shield and USB-C), 1000 µF, pouch cell,
+PIR and screws at their real sizes. `part = "section_x"` with
+`cut_at = <mm>` cuts through it (145 for an LED column inside its cell, 0
+for the seam wall, 155 for a hidden column, −175 for the XIAO, 172.5 for
+the PIR); `part = "section_y"` with `cut_at = 49.5` cuts along the length.
 
 ## Export the STLs
 
@@ -40,31 +47,32 @@ Open the file in OpenSCAD, set `part` in the Customizer, press F6, export.
 Or from a terminal:
 
 ```sh
-for p in bezel_left bezel_right shell_left shell_right; do
+for p in bezel_left bezel_right grid_left grid_right backplate_left backplate_right shell_left shell_right; do
   openscad -o "stl/$p.stl" -D "part=\"$p\"" lite_brite_enclosure.scad
 done
 ```
 
-Each piece is split at the middle by default (`split = true`) into two
-188 mm halves with alignment pegs, glued, so it prints on a 220 mm bed such
-as the Flashforge Adventurer 5M Pro. Set `split = false` for one-piece
-prints on a 380 mm bed.
+Each piece is split at the middle (`split = true`) into halves of at most
+188 mm, for a 220 mm bed such as the Flashforge Adventurer 5M Pro. The
+split lands on a grid wall. Set `split = false` on a 380 mm bed.
 
 ## Printing
 
 | Setting | Value |
 | --- | --- |
-| Material | PETG (tougher, less warping over 180 mm) or PLA |
+| Material | PETG or PLA; **black** for the bezel and the grid |
 | Layer height | 0.2 mm |
-| Perimeters | 3 |
+| Perimeters | 3 (the grid's 1 mm walls come out as 2) |
 | Infill | 20 % |
 | Supports | none |
-| Brim | yes, 5 mm |
-| Orientation | **Bezel:** front face down. **Shell:** back wall down (the tray opens upward). |
+| Brim | 5 mm on the bezel and shell halves |
+| Orientation | Bezel face-down. Grid either way. Backplate pocket-up. Shell back-down. |
 
-One piece per plate on a 220 mm bed. Print the bezel in a dark color: it's
-the only piece that shows. About 60 g per bezel half and 50 g per shell
-half; roughly 11 hours in all.
+Roughly 60 g per bezel half, 50 g per shell half, 12 g per grid half and
+7 g per backplate half; about 14 hours in all. Print one bezel half and one
+grid half first and test-fit the sheet, the grid and the panel: the LEDs
+should drop into the cells with no force. `clear` and `grid_clear` are the
+parameters to tune if not.
 
 ## Hardware
 
@@ -72,21 +80,18 @@ half; roughly 11 hours in all.
   from the back of the shell. For metal threads set `screw_hole_d = 4.0`
   and press M3 heat-set inserts into the bezel.
 - 2 × M2.5 × 8 mm screws with nuts for the perfboard (or foam tape).
-- CA glue or 5-minute epoxy for the half-joints.
+- CA glue for the half-joints; hot glue to tack the sheet and the stack.
 - 2 wall screws for the keyholes, heads about 3 mm proud.
 
 ## Adapting it
 
-Everything is a parameter at the top of the file:
+- **Thicker battery:** `bay_depth = 22` for the 6600 mAh three-cell pack;
+  the case becomes 39 mm deep.
+- **Frosted sheet instead of smoke:** no change; the grid height already
+  gives the diffusion distance.
+- **Different panel:** `panel_w`/`panel_h` and the sheet size; the grid and
+  backplate follow.
+- **Socketed XIAO:** `bay_depth = 21`.
 
-- **Thicker battery:** `bay_depth = 22` for the 6600 mAh three-cell pack
-  (19 mm); the case becomes 38 mm deep.
-- **Different panel:** `panel_w`/`panel_h` (and the acrylic 6 mm bigger
-  each way). A 16 × 32 panel: `panel_h = 160`, `diffuser_h = 166`.
-- **Softer letters:** `led_gap` 7-8 with frosted acrylic (adds to the depth).
-- **Socketed XIAO:** `bay_depth = 21` and put the female headers back.
-
-The model has been checked in section renders against the real part sizes
-but not yet test-printed. Print one bezel half first and check the acrylic
-and the panel fit; `clear` and `peg_clear` are the usual first things to
-tune for a given printer.
+Verified in section renders against the real part sizes; not yet
+test-printed.
