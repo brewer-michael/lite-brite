@@ -37,7 +37,7 @@ panel_t = fpc_t + led_h;
 diffuser_w = 305;   // a 12 x 12 in smoke grey sheet cut to 305 x 86; the two outer LED columns sit behind the bezel
 diffuser_h = 86;
 diffuser_t = 3;
-grid_wall = 1;      // pixel grid: 10 mm cells, walls between the LED rows and columns
+grid_wall = 1.2;    // pixel grid: 10 mm cells; 1.2 mm walls print as 3 perimeters, opaque enough in a colored filament
 grid_clear = 0.2;   // grid outer size = panel size + this
 backplate_t = 2.8;  // rigid plate behind the panel, with a pocket the PCB lies in
 pocket_d = 0.8;     // pocket depth = fpc_t

@@ -274,7 +274,7 @@ def fig_inserts():
 
 
 S14 = step("s14", 14, "Print the case", f"""
-        {needs(["a 3D printer with at least a 200 × 110 mm bed (or a print service)", "~240 g PETG or PLA, some of it black", "8 × M3 × 20 screws, 2 × M2.5 × 8 with nuts", "OpenSCAD (free) to export the STLs"])}
+        {needs(["a 3D printer with at least a 200 × 110 mm bed (or a print service)", "~240 g PETG or PLA, any color", "8 × M3 × 20 screws, 2 × M2.5 × 8 with nuts", "OpenSCAD (free) to export the STLs"])}
         <p>The case is a parametric OpenSCAD model in the repo, <code>enclosure/lite_brite_enclosure.scad</code>. Every dimension that depends on your parts is a variable at the top of the file: panel size, acrylic size, battery thickness, where the board and the PIR go. The defaults match this build exactly: a bar 368 × 99 × 30 mm in <b>four pieces</b>. The <b>bezel</b> (14 mm) is the lip and the pocket for the smoke sheet, with a cavity behind it. Into that cavity go the <b>grid</b>, a 32 × 8 lattice of 10 mm cells 6.2 mm tall, and the <b>backplate</b>, a 2.8 mm plate with a 0.8 mm pocket exactly the PCB's size. The flexible panel is sandwiched between them: each LED sits in its own cell, so the panel can't slide, and the grid in front and the plate behind keep it flat. That is how the published 8 × 32 builds mount this panel; tape alone doesn't. The <b>shell</b> (16 mm) is the open tray the board, battery and PIR lie flat in, with a closed back and the keyholes; its eight M3 × 20 screws clamp the whole stack to the bezel. The right end cap carries the PIR, the USB-C port and the power switch come out of the left end wall. The file renders the assembled sign with every part at real size (<code>part = "assembled"</code>) and cross-sections through it (<code>part = "section_x"</code> with <code>cut_at</code>), which is how the clearances were checked.</p>
         {fig_case_exploded()}
         <h3>Export the STLs</h3>
@@ -291,12 +291,12 @@ done</code></pre></li>
         {table(["Setting", "Value", "Why"], [
             ["Material", "PETG, or PLA", "PETG warps less over 170 mm and tolerates a sunny hallway; PLA is fine indoors."],
             ["Layer height", "0.2 mm", ""],
-            ["Walls", "3 perimeters", "The grid's 1 mm cell walls print as two perimeters; the bezel and posts take screws."],
+            ["Walls", "3 perimeters", "The grid's 1.2 mm cell walls print as three perimeters, which keeps them opaque even in a colored filament."],
             ["Infill", "20 %", ""],
             ["Supports", "none", "Everything prints flat; the slots are short bridges."],
             ["Brim", "5 mm", "Long flat parts lift at the corners without it."],
             ["Orientation", "bezel face-down, grid either way, backplate pocket-up, shell back-down", "The visible face of the bezel gets the smooth bed finish."],
-            ["Color", "bezel and grid: black; the rest: anything", "The grid walls sit right behind the sheet; black keeps the cells crisp and stops light bleeding between pixels."],
+            ["Color", "anything; one color is fine", "Black for the grid gives the crispest pixels. A translucent color (red PLA, natural) lets a lit pixel tint its neighbors faintly; the smoke sheet hides most of it, and a coat of matte black spray paint on the grid removes it entirely."],
         ])}
         <p>Print one bezel half and one grid half first and test-fit the sheet, the grid and the panel (the panel's LEDs should drop into the cells with no force) (it should drop into the pocket with a little play) and the LED panel (into the cavity behind the ledges) before printing the rest. If it's tight, raise <code>clear</code> by 0.2 and re-export; if the halves' pegs don't go in, <code>peg_clear</code>. Total print time is roughly 14 hours on an Adventurer 5M Pro.</p>
         {fig_inserts()}

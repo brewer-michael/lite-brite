@@ -20,7 +20,7 @@ Four printed pieces:
 | Piece | What it does |
 | --- | --- |
 | **Bezel** (front, 14 mm) | The lip with the 299 × 74 mm window, a pocket for the 305 × 86 × 3 mm smoke sheet (cut from a 12 × 12 in sheet), and the 327 × 87 mm cavity behind it for the stack. PIR hole and pocket in the right end cap; 8 screw holes. |
-| **Grid** (6.2 mm) | A 32 × 8 lattice of 10 mm cells with 1 mm walls, the size of the panel. It lies on the back of the sheet; the panel lies on it LEDs-down and every LED drops into its own cell. Print it black. |
+| **Grid** (6.2 mm) | A 32 × 8 lattice of 10 mm cells with 1.2 mm walls (three perimeters), the size of the panel. It lies on the back of the sheet; the panel lies on it LEDs-down and every LED drops into its own cell. Black is best; a translucent color bleeds a little between pixels and can be spray-painted black. |
 | **Backplate** (2.8 mm) | A rigid plate that fills the cavity, with a 0.8 mm pocket exactly the PCB's size and notches at both ends for the panel's leads. |
 | **Shell** (back, 16 mm) | An open tray: the perfboard lies against the left end (USB-C and switch out of that wall), the pouch cell between two ribs, the PIR's wires in from the right. Closed back wall with two keyholes 200 mm apart. Eight M3 × 20 through it into the bezel clamp the whole stack. |
 
@@ -60,9 +60,9 @@ split lands on a grid wall. Set `split = false` on a 380 mm bed.
 
 | Setting | Value |
 | --- | --- |
-| Material | PETG or PLA; **black** for the bezel and the grid |
+| Material | PETG or PLA, any color (black grid is nicest) |
 | Layer height | 0.2 mm |
-| Perimeters | 3 (the grid's 1 mm walls come out as 2) |
+| Perimeters | 3 (the grid's 1.2 mm walls come out as 3) |
 | Infill | 20 % |
 | Supports | none |
 | Brim | 5 mm on the bezel and shell halves |

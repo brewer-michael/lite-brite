@@ -89,7 +89,7 @@ S16 = step("s16", 16, "Assemble", f"""
         </ol>
         {check("Check", "Wave in front of the sign from 2 m: it wakes (<b>Awake</b> on). Leave a message with the <b>Message</b> text box and walk up: it shows through the acrylic, flat and even from end to end. Switch off: everything dead. Switch on: back within 5 seconds.")}
         {table(["Problem", "Fix"], [
-            ["Light bleeds between pixels, or a pixel looks doubled", "The panel isn't fully seated in the grid: an LED is sitting on a cell wall. Open it and re-seat. A grid printed in a light color also bleeds; print it black."],
+            ["Light bleeds between pixels, or a pixel looks doubled", "The panel isn't fully seated in the grid: an LED is sitting on a cell wall. Open it and re-seat. A grid printed in a translucent color also bleeds a little; a coat of matte black spray paint on it fixes that."],
             ["One end of the text is dim", "The far-end power leads came loose."],
             ["PIR doesn't wake the sign in the case", "The dome isn't proud of the face (the cap shadows it). The sensor sits 300 mm from the XIAO at the other end, so Wi-Fi false triggers aren't the cause."],
             ["USB-C cable won't latch, or the shell won't close", "The XIAO is socketed instead of soldered flat (8 mm too tall), or the board isn't slid fully left so the XIAO's end sits in the wall pocket."],
