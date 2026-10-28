@@ -25,7 +25,7 @@
 // front face (0) towards the wall. All dimensions mm.
 
 /* [What to render] */
-part = "assembled"; // ["assembled", "open", "exploded", "section_x", "section_y", "bezel", "shell", "grid", "backplate", "bezel_left", "bezel_right", "shell_left", "shell_right", "grid_left", "grid_right", "backplate_left", "backplate_right"]
+part = "assembled"; // ["assembled", "open", "exploded", "exploded_stack", "section_x", "section_y", "bezel", "shell", "grid", "backplate", "bezel_left", "bezel_right", "shell_left", "shell_right", "grid_left", "grid_right", "backplate_left", "backplate_right"]
 split = true;
 
 /* [LED panel and diffuser] */
@@ -258,6 +258,16 @@ module assembly(axis = "none", at = 0, with_shell = true) {
 }
 cut_at = 0;   // -D cut_at=<mm> with part = "section_x" or "section_y"
 
+// every layer pulled apart along z, in its color
+module exploded_stack() {
+  color("DarkSlateGray") bezel();
+  translate([0, 0, 25])  color("LightSteelBlue", 0.7) acrylic_body();
+  translate([0, 0, 50])  color("#303030") grid();
+  translate([0, 0, 80])  { color("black") panel_body(); color("orange") leds_body(); }
+  translate([0, 0, 105]) color("Sienna") backplate();
+  translate([0, 0, 140]) { color("DarkGreen") perfboard_body(); color("black") xiao_body(); color("silver") xiao_metal_body(); color("DimGray") cap_body(); color("RoyalBlue") battery_body(); }
+  translate([0, 0, 150]) color("SteelBlue") translate([0, 0, bezel_d]) shell();
+}
 module exploded() { bezel(); translate([0, 0, 20]) grid(); translate([0, 0, 40]) backplate(); translate([0, 0, bezel_d + 60]) shell(); }
 
 
@@ -305,6 +315,7 @@ module split_piece(side, d, peg_list) {
 if (part == "assembled") assembly();
 else if (part == "open") assembly(with_shell = false);          // bezel with everything in place, shell removed
 else if (part == "exploded") exploded();
+else if (part == "exploded_stack") exploded_stack();
 else if (part == "section_x") assembly("x", cut_at);
 else if (part == "section_y") assembly("y", cut_at);
 else if (part == "bezel") bezel();
