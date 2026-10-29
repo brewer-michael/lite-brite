@@ -23,13 +23,13 @@ OUT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "enclosure" / "
 
 BED = 220.0
 STRIDE = BED * 1.2          # Orca lays plates out BED * (1 + 1/5) apart
-COLS = 2                    # 4 plates -> 2 columns
 
 PLATES = [
     ("Bezel", ["bezel_left", "bezel_right"], False),
     ("Shell", ["shell_left", "shell_right"], False),
     ("Grid", ["grid_left", "grid_right"], False),
     ("Backplate", ["backplate_left", "backplate_right"], False),
+    ("Grid right reprint", ["grid_right"], False),   # plate 3 printed this half upside down
 ]
 GAP = 8.0                   # between the two halves on a plate
 
@@ -130,12 +130,15 @@ def mesh_xml(tris):
 
 
 def main():
+    layout = PLATES
+    v = len(layout) ** 0.5             # Orca: columns = round(sqrt(n)), plus one if sqrt(n) is above that
+    cols = round(v) + 1 if v > round(v) else round(v)
     objects, items, settings, plates = [], [], [], []
     oid = 0
     ident = 100
-    for pi, (pname, parts, brim) in enumerate(PLATES):
-        ox = (pi % COLS) * STRIDE
-        oy = -(pi // COLS) * STRIDE
+    for pi, (pname, parts, brim) in enumerate(layout):
+        ox = (pi % cols) * STRIDE
+        oy = -(pi // cols) * STRIDE
         meshes = []
         for name in parts:
             xml, size, nf = mesh_xml(read_stl(STL / f"{name}.stl"))
