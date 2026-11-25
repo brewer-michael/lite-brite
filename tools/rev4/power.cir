@@ -1,5 +1,5 @@
 * lite-brite rev4 power path, DC sweep of the cell at peak load
-* Panel at the firmware cap (xiao_esp32s3_rev4: LB_LED_MAX_MA 1000, scaled by lb::ledBudgetMa below 3.8 V)
+* Panel at the firmware cap (LB_LED_MAX_MA 1000, the default, scaled by lb::ledBudgetMa below 3.8 V)
 * plus the MiniBoost input while the XIAO transmits on Wi-Fi.  Values and sources: docs/rev4/parts.md.
 
 * --- cell and its own protection (PKCELL LP785060)

@@ -58,9 +58,13 @@
 #endif
 
 // Power limiter: estimated LED current never exceeds LB_LED_MAX_MA (and less
-// on a low battery). The model is conservative for WS2812B.
+// on a low battery). The model is conservative for WS2812B. 1000 mA keeps the
+// panel plus the XIAO's Wi-Fi bursts inside the rev 4 cell (1.5 A continuous)
+// and the charger board's protection trip (docs/rev4/parts.md, Validation).
+// It is the default, not a per-board target, so every flash path (USB, OTA,
+// CI) builds the same safe value. Home Assistant shows it on the device page.
 #ifndef LB_LED_MAX_MA
-#define LB_LED_MAX_MA 1200
+#define LB_LED_MAX_MA 1000
 #endif
 #ifndef LB_LED_MA_PER_CHANNEL
 #define LB_LED_MA_PER_CHANNEL 16

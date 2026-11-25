@@ -156,7 +156,7 @@ The ones you're most likely to touch:
 | `LB_MATRIX_FLIP_X`, `LB_MATRIX_FLIP_Y`, `LB_MATRIX_SERPENTINE`, `LB_MATRIX_COLUMN_MAJOR`, `LB_LED_COLOR_ORDER` | | Panel wiring; see [hardware.md](hardware.md#checking-the-panel-wiring). |
 | `LB_PIN_LED_DATA`, `LB_PIN_LED_POWER`, `LB_PIN_PIR`, `LB_PIN_VBAT` | 4, 5, 1, 2 | GPIO numbers. `-1` means not fitted. The PIR pin must be an RTC GPIO (0-21 on the S3). |
 | `LB_VBAT_DIVIDER` | 2.0 | Battery volts per ADC volt; calibrate against a meter. |
-| `LB_LED_MAX_MA` | 1200 | Power limiter: the brightest frame is scaled so the estimated LED current stays below this. |
+| `LB_LED_MAX_MA` | 1000 | Power limiter: the brightest frame is scaled so the estimated LED current stays below this. |
 | `LB_BATT_LOW_MV`, `LB_BATT_CRITICAL_MV`, `LB_BATT_EMPTY_MV` | 3700, 3500, 3350 | Battery thresholds. |
 | `LB_ALWAYS_POWERED` | 0 | 1: never sleep (mains/USB-powered sign). |
 | `LB_NTP_SERVER` | `pool.ntp.org` | Point at your router if the sign's network has no internet. |

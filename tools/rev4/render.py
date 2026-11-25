@@ -459,7 +459,7 @@ def draw_power(x, y, w, h):  # noqa: C901
     lab(ox + 1129, oy + 308, "W6", O)
     box(ox + 1160, oy + 252, 210, 86, "LED panel · 8 × 32 WS2812B", [
         "+ in: middle lead (W6, f27) and plug red (W16, g27)", "− out through the middle lead (W7)",
-        "≤ 1.0 A: firmware xiao_esp32s3_rev4", "C3 1000 µF across LED+ and GND"], edge=O)
+        "≤ 1.0 A: firmware LED cap (default)", "C3 1000 µF across LED+ and GND"], edge=O)
     line(ox + 1392, oy + 119, ox + 1392, gnd_y, G, 2.0)
     line(ox + 1370, oy + 119, ox + 1392, oy + 119, G, 2.0)
     line(ox + 1370, oy + 295, ox + 1392, oy + 295, G, 2.0)
@@ -734,7 +734,7 @@ def draw_notes(x, y, w, h):
         ("Outer rails", "The outer rails wrap round both ends to two holes with a gap. Never bridge them."),
         ("Switch", "SW1 COM to GND (W2), OFF throw to MiniBoost En (W13). It carries no load current."),
         ("XIAO USB-C", "Flashing only, with SW1 OFF. Or flash over Wi-Fi (OTA)."),
-        ("Firmware", "xiao_esp32s3_rev4: 1.0 A LED cap. Its D5 pulse drives a pin with nothing on it."),
+        ("Firmware", "The normal xiao_esp32s3 build (USB or OTA). HA's device page shows \"XIAO-ESP32S3-rev4, LED cap 1000 mA\"."),
         ("Middle leads", "The backplate needs a passage for the panel's middle power leads: drill it."),
         ("Panel power", "Both red leads take LED+: middle lead W6 at f27, input plug W16 at g27. Q2 switches both."),
         ("Data level", "If DIN ever glitches, an SN74LV1T34 goes at the panel plug, fed from W16: no board change."),

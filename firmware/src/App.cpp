@@ -716,7 +716,7 @@ void App::publishDiscovery() {
   lb::DeviceInfo info;
   info.name = LB_DEVICE_NAME;
   info.model = "LED sign " + std::to_string(LB_MATRIX_WIDTH) + "x" + std::to_string(LB_MATRIX_HEIGHT);
-  info.hardware = LB_BOARD_NAME;
+  info.hardware = std::string(LB_BOARD_NAME) + ", LED cap " + std::to_string(LB_LED_MAX_MA) + " mA";
   info.version = lb::kFirmwareVersion;
   info.supportUrl = lb::kProjectUrl;
   info.motionSensor = board::hasMotionSensor();

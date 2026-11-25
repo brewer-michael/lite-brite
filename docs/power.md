@@ -96,7 +96,7 @@ Messages keep waiting in Home Assistant's broker while the battery is
 critical, so nothing is lost; they show once the sign is charged. The
 thresholds are in `firmware/include/config.h`.
 
-A power limiter also caps the estimated LED current (1.2 A by default,
+A power limiter also caps the estimated LED current (1.0 A by default,
 `LB_LED_MAX_MA`), so a full-screen flash can't brown out the battery.
 
 ## Plugged in

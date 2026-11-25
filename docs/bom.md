@@ -96,5 +96,5 @@ Optional at this stage:
   You'll solder the socket to the XIAO yourself, so match it to *your*
   battery, not to a drawing.
 - The panel can draw several amps at full white. The firmware caps it at
-  1.2 A, but the breadboard stage uses that current path through jumper
+  1.0 A, but the breadboard stage uses that current path through jumper
   wires: keep the panel leads short and use the thicker wire (#22) for them.
