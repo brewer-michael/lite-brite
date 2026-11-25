@@ -4,7 +4,7 @@
 <desc id="d">Every part, jumper and case wire, drawn from one checked model.</desc>
 <rect width="1600" height="3459" fill="#f4f1e9"/>
 <text x="40.00" y="52.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:20px;fill:#1b1b1b;font-weight:800">LITE-BRITE  ·  PERFBOARD + CASE WIRING  ·  REVISION 4</text>
-<text x="40.00" y="72.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:9px;fill:#5d5a52">Revision 3 plus what rev4-deprecated fixed (MiniBoost, 1N5817, switch on En), with a TP4056 charger. Checked by tools/rev4/check.py.</text>
+<text x="40.00" y="72.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:9px;fill:#5d5a52">Revision 3 plus what the first rev 4 attempt fixed (MiniBoost, 1N5817, switch on En), with a TP4056 charger. Checked by tools/rev4/check.py.</text>
 <rect x="24.00" y="92.00" width="1552.00" height="62.00" rx="8.00" fill="#fffdf8" stroke="#cfc8b8" stroke-width="1.1"/>
 <circle cx="48.00" cy="116.00" r="13.00" fill="#1b1b1b" stroke="none" stroke-width="1.0"/>
 <text x="48.00" y="121.00" text-anchor="middle" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;fill:#ffffff;font-weight:700">A</text>
@@ -2544,7 +2544,7 @@
 <circle cx="48.00" cy="1256.00" r="13.00" fill="#1b1b1b" stroke="none" stroke-width="1.0"/>
 <text x="48.00" y="1261.00" text-anchor="middle" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;fill:#ffffff;font-weight:700">D</text>
 <text x="70.00" y="1261.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;fill:#1b1b1b;font-weight:700">Pinouts used on this sheet — each from its source</text>
-<text x="70.00" y="1278.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#5d5a52">Retained parts: docs/rev3/parts.md. New parts and their sources: docs/rev4/parts.md.</text>
+<text x="70.00" y="1278.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#5d5a52">Every part, its pinout and its source: docs/rev4/parts.md.</text>
 <text x="48.00" y="1308.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:10px;fill:#1b1b1b;font-weight:700">XIAO ESP32-S3, face up, USB-C toward column 1</text>
 <rect x="84.00" y="1342.00" width="189.00" height="160.20" rx="6.00" fill="#16181b" stroke="#4a4d52" stroke-width="1.0"/>
 <rect x="69.60" y="1381.60" width="68.40" height="81.00" rx="3.00" fill="#b9c0c8" stroke="#70767d" stroke-width="0.8"/>
@@ -2630,11 +2630,11 @@
 <circle cx="832.00" cy="1256.00" r="13.00" fill="#1b1b1b" stroke="none" stroke-width="1.0"/>
 <text x="832.00" y="1261.00" text-anchor="middle" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11px;fill:#ffffff;font-weight:700">G</text>
 <text x="854.00" y="1261.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;fill:#1b1b1b;font-weight:700">Read before soldering</text>
-<text x="854.00" y="1278.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#5d5a52">Revision 4 = revision 3 plus what rev4-deprecated fixed. Its over-complications are rolled back.</text>
+<text x="854.00" y="1278.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#5d5a52">Revision 4 = revision 3 plus what the first rev 4 attempt fixed. How it got here: docs/rev4/README.md.</text>
 <text x="832.00" y="1308.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#1b1b1b;font-weight:800">Kept from rev 4</text>
 <text x="940.00" y="1308.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:7.8px;fill:#1b1b1b">MiniBoost on a26–a29 and the 1N5817 into j1: the XIAO has no battery pads. SW1 switches only En.</text>
 <text x="832.00" y="1325.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#1b1b1b;font-weight:800">Back to rev 3</text>
-<text x="940.00" y="1325.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:7.8px;fill:#1b1b1b">Battery sense is rev 3&#x27;s R1/R2 470 kΩ + C1. No Q3/Q4/R7–R10, L12–L17 or W16/W17.</text>
+<text x="940.00" y="1325.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:7.8px;fill:#1b1b1b">Battery sense is rev 3&#x27;s R1/R2 470 kΩ + C1, not the first attempt&#x27;s Q3/Q4 stage.</text>
 <text x="832.00" y="1342.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#1b1b1b;font-weight:800">New: L12</text>
 <text x="940.00" y="1342.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:7.8px;fill:#1b1b1b">j9 to T+ col 9: strip 9 lost its switched feed, so L12 brings BAT+ to the divider.</text>
 <text x="832.00" y="1359.00" text-anchor="start" style="font-family:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:8.6px;fill:#1b1b1b;font-weight:800">Charger</text>

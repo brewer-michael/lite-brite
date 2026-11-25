@@ -328,8 +328,8 @@ def legend(y0):
         "(the top bundle), and dip under the right keyhole.",
         f"Where two wires cross ({len(xs)} places), the one drawn on top lies over the other: both are insulated. "
         "Nothing else touches.",
-        "Kept from rev4-deprecated: MiniBoost on a26–a29 (W14/W15/W5/W13 solder to its pads), the 1N5817 in line "
-        "(W5/W4), the cell size and these routes. Its sense stage (W16/W17) is gone.",
+        "Kept from the first rev 4 attempt: MiniBoost on a26–a29 (W14/W15/W5/W13 solder to its pads), the 1N5817 in line "
+        "(W5/W4), the cell size and these routes. Its Q3/Q4 sense stage is gone.",
         "Charger: TP4056 + DW01A board where the 6091 was. Its USB-C opening in the bottom rail is proposed, not yet "
         "in the enclosure. The cell's JST-PH plug mates with a socket pigtail on B+ / B−.",
         "Compartments A1–C8 are for reference only: 46 × 33 mm each.",

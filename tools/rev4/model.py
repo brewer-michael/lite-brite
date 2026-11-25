@@ -1,12 +1,12 @@
 """Revision 4: the single data model for the lite-brite perfboard and case wiring.
 
-Revision 4 = Revision 3 plus the parts of Codex's first Revision 4 (docs/rev4-deprecated/) that fixed
+Revision 4 = Revision 3 plus the parts of the first Revision 4 attempt (history: docs/rev4/README.md) that fixed
 real problems, with everything it over-complicated rolled back to Revision 3:
 
-  kept from rev4-deprecated  MiniBoost (U1) on its header at a26-a29, 1N5817 (SD1) into the XIAO's 5V
+  kept from the first try    MiniBoost (U1) on its header at a26-a29, 1N5817 (SD1) into the XIAO's 5V
                              pin at j1 (the XIAO has no battery pads); SW1 grounds the MiniBoost En
                              (SW1 carries no load); the PKCELL cell's real size; Codex's case routes.
-  rolled back to rev3        battery sense: R1/R2 470 kOhm + C1 on D1, no Q3/Q4/R7-R10/L12-L17/W16/W17.
+  rolled back to rev3        battery sense: R1/R2 470 kOhm + C1 on D1, not the first try's Q3/Q4 sense stage.
                              Strip 9 now takes BAT+ through the short jumper L12.
   replaced                   the 6091 charger (not owned) by a HiLetgo TP4056 + DW01A board in the same
                              place, wired like rev3's 4410: cell on B+/B-, the sign on OUT+/OUT-.
@@ -97,7 +97,7 @@ PARTS = {
                pins={"1": ("C", 10), "2": ("C", 14)}, note="As rev 3."),
     "C3": dict(kind="elco", value="1000 µF", pins={"+": ("J", 27), "-": ("T-", 27)},
                note="As rev 3. Long lead (+) in j27, stripe (-) in T- col 27, laid flat over strips 28-30."),
-    # Adafruit 4654 MiniBoost (TPS61023), from rev4-deprecated: header in a26-a29, body over the lower
+    # Adafruit 4654 MiniBoost (TPS61023), from the first rev 4 attempt: header in a26-a29, body over the lower
     # strips toward the channel.  Eagle MiniBoost.brd JP1: pin 4 VIN, 3 GND, 2 VOUT, 1 EN, read left to
     # right with the header at the bottom and the component side up.  R1 100 kOhm pulls EN up to VIN.
     "U1": dict(kind="boost", value="MiniBoost 5 V (4654)",
@@ -192,7 +192,7 @@ PIR_POCKET = (166.0, 43.0, 179.0, 56.0)
 # HiLetgo 3-pack (Amazon B07PKND8KG), the common USB-C TP4056 module with protection.  Module datasheet
 # (datasheets/TP4056-TypeC.pdf): 29 x 17.3 x 4.3 mm.  Its photo: USB-C on one short end with IN+ / IN-
 # at that end's corners; OUT+, B+, B-, OUT- along the far end.  Pad positions along that end are
-# measured off the photo (+-1 mm): confirm on your board.  It sits where rev4-deprecated put the 6091,
+# measured off the photo (+-1 mm): confirm on your board.  It sits where the first rev 4 attempt put the 6091,
 # component side up, USB-C against the bottom rail, so the USB-C opening is unchanged.
 # Board frame: bx along USB -> far end, by across from the photo's top edge.  Turning the photo a
 # quarter clockwise (USB up the sheet) maps it to world: x = CHG_X1 - by, y = CHG_Y0 + bx.
@@ -211,11 +211,11 @@ CHG_PADS = {"OUT+": (27.4, 1.8), "B+": (27.4, 6.3), "B-": (27.4, 11.0), "OUT-": 
 
 # ------------------------------------------------------------------ module terminals (world mm)
 SW1_BODY = (-181.5, 75.5, -178.0, 84.5)
-# 1N5817 in line between W5 and W4, where rev4-deprecated put it (DO-41: 5.2 mm body, band = cathode).
+# 1N5817 in line between W5 and W4, where the first rev 4 attempt put it (DO-41: 5.2 mm body, band = cathode).
 SD1_RECT = (-138.9, 21.85, -133.7, 24.55)
 MODULES = {
     # PKCELL LP785060 (Adafruit 328) at its maximum outline 62.5 x 50.5 x 8.1 mm (PKCELL drawing p. 8),
-    # where rev4-deprecated put it; the lead leaves its short end.
+    # where the first rev 4 attempt put it; the lead leaves its short end.
     "BT1": dict(name="Cell, PKCELL LP785060 (Adafruit 328)", rect=(38.5, 18.0, 50.5, 62.5),
                 pins={"+": (62.9, 18.0), "-": (64.6, 18.0)}),
     "CHG": dict(name="Charger, TP4056 + DW01A board (USB-C, 1 A)",
@@ -244,7 +244,7 @@ def _ry(row: str) -> float:
 
 # ------------------------------------------------------------------ wires (off-board and taps)
 # a / b: ("hole", (row, col)) | ("pin", "MOD.PIN") | ("part", "U1.PIN": a pad on top of a board part)
-# Routes are rev4-deprecated's, read off its case sheet (1 mm = 10 px), except where the charger changed.
+# Routes are the first rev 4 attempt's, read off its case sheet (1 mm = 10 px), except where the charger changed.
 WIRES = [
     dict(id="W1", a=("pin", "CHG.OUT+"), b=("hole", ("T+", 21)), color="BAT+", awg=20,
          what="charger OUT+ to the T+ rail, two columns from Q2: the cell's + for the whole sign",

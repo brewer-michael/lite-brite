@@ -550,7 +550,7 @@ def draw_solder_side(x, y, w, h):
 
 def draw_pinouts(x, y, w, h):
     panel(x, y, w, h, "D", "Pinouts used on this sheet — each from its source",
-          "Retained parts: docs/rev3/parts.md. New parts and their sources: docs/rev4/parts.md.")
+          "Every part, its pinout and its source: docs/rev4/parts.md.")
     cy = y + 76
     # XIAO as mounted
     text(x + 24, cy, "XIAO ESP32-S3, face up, USB-C toward column 1", 10, "start", INK, 700)
@@ -719,11 +719,11 @@ def draw_netlist(x, y, w):
 
 def draw_notes(x, y, w, h):
     panel(x, y, w, h, "G", "Read before soldering",
-          "Revision 4 = revision 3 plus what rev4-deprecated fixed. Its over-complications are rolled back.")
+          "Revision 4 = revision 3 plus what the first rev 4 attempt fixed. How it got here: docs/rev4/README.md.")
     notes = [
         ("Kept from rev 4", "MiniBoost on a26–a29 and the 1N5817 into j1: the XIAO has no battery pads. SW1 "
                             "switches only En."),
-        ("Back to rev 3", "Battery sense is rev 3's R1/R2 470 kΩ + C1. No Q3/Q4/R7–R10, L12–L17 or W16/W17."),
+        ("Back to rev 3", "Battery sense is rev 3's R1/R2 470 kΩ + C1, not the first attempt's Q3/Q4 stage."),
         ("New: L12", "j9 to T+ col 9: strip 9 lost its switched feed, so L12 brings BAT+ to the divider."),
         ("Charger", "TP4056 + DW01A board where the 6091 was (not owned). Cell on B+/B−; the sign on OUT+/OUT−."),
         ("Charging", "1 A from a USB-A charger and an A-to-C cable (no CC resistors on the board, so C-to-C "
@@ -755,7 +755,7 @@ def main() -> int:
         return 1
     W_, H_ = 1600, 2580
     text(40, 52, "LITE-BRITE  ·  PERFBOARD + CASE WIRING  ·  REVISION 4", 20, "start", INK, 800)
-    text(40, 72, "Revision 3 plus what rev4-deprecated fixed (MiniBoost, 1N5817, switch on En), with a TP4056 charger. "
+    text(40, 72, "Revision 3 plus what the first rev 4 attempt fixed (MiniBoost, 1N5817, switch on En), with a TP4056 charger. "
          "Checked by tools/rev4/check.py.", 9, "start", MUTED)
     draw_case_pointer(24, 92, 1552, 62)
     yh = 92 + 62 + 16
