@@ -1,0 +1,21 @@
+== 1. netlist and case-route check
+rev4 check: 15 nets, 13 board parts, 11 links, 16 wires, 78 holes used
+  OK: every net joined, no shorts, unused pins open, one lead per hole, nothing under the XIAO, bottom rails empty, no jumper over a lead or a part body
+  jumper crossings (insulated, on top): 3: L4/L5, L4/L11, L5/L11
+== 2. regenerate the sheets and compare
+PASS backplate-rev4.svg matches the checked model
+PASS case-wiring-rev4.svg matches the checked model
+== 3. render
+PASS both sheets render
+== 4. ngspice power path
+RESULT icell_max 1.53079
+RESULT vfet_max 0.107155
+RESULT vtp_min 3.21315
+RESULT vx5_min 4.56484
+RESULT icell_380 1.53079
+RESULT icell_420 1.47298
+FAIL peak cell current <= 1.5 A (PKCELL continuous): 1.531 A
+PASS protection drop < 120 mV (DW01A minimum trip): 107 mV
+PASS T+ rail >= 3.0 V at the panel and MiniBoost: 3.213 V
+PASS XIAO 5V pin >= 4.4 V at its peak draw: 4.565 V
+cell current at 3.80 V: 1.531 A, at 4.20 V: 1.473 A

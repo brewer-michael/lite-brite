@@ -1,0 +1,49 @@
+* lite-brite rev4 power path, DC sweep of the cell at peak load
+* Panel at the firmware cap (xiao_esp32s3_rev4: LB_LED_MAX_MA 1000, scaled by lb::ledBudgetMa below 3.8 V)
+* plus the MiniBoost input while the XIAO transmits on Wi-Fi.  Values and sources: docs/rev4/parts.md.
+
+* --- cell and its own protection (PKCELL LP785060)
+Vcell cellp cellm DC 3.8
+Rint  cellp c1 0.15        ; ASSUMED internal resistance: the PKCELL sheet's figure is not legible
+Rprot c1 bplus 0.06        ; PKCELL protection board, 10-60 mOhm (p.7): max
+
+* --- TP4056 board: B+ = OUT+; DW01A + FS8205A between B- and OUT- (2 x 35 mOhm max at VGS 2.5 V)
+Rfet  0 cellm 0.07
+Rw1   bplus tp 0.012       ; W1, 20 AWG, about 0.35 m (33 mOhm/m)
+* (W3's return resistance is lumped into Rw1: same length and gauge)
+Rw3   tp tpr 0.012
+
+* --- panel: Q2 (AO3401A, <= 85 mOhm at VGS -2.5 V) and the firmware's current cap, as a function of the cell
+Rq2   tpr led 0.085
+Bled  led 0 I = (V(cellp,cellm) >= 3.8) ? 1.0 : ((V(cellp,cellm) >= 3.5) ? 1.0*(0.40 + 0.60*(V(cellp,cellm)-3.5)/0.3) : 0)
+
+* --- MiniBoost input: constant power.  XIAO at Wi-Fi TX 355 mA x 3.3 V = 1.17 W, its buck 90 %,
+*     its LMBR4010 and our 1N5817 about 0.1 W each, MiniBoost 85 % efficient -> about 1.77 W in.
+Bboost tpr 0 I = 1.77 / max(V(tpr), 2.5)
+
+* --- XIAO 5V pin: MiniBoost output (732k/100k divider -> 4.95 V) through the 1N5817 at the XIAO's peak draw
+Vbst  bo 0 DC 4.95
+D1    bo x5 D1N5817
+Ixiao x5 0 DC 0.306
+* 1N5817 fitted to onsemi's maximum VF: 0.32 V at 0.1 A, 0.45 V at 1 A (25 C)
+.model D1N5817 D(IS=3.4e-4 N=2.18 RS=0.005)
+
+.control
+dc Vcell 3.40 4.20 0.005
+let icell = -i(Vcell)
+let vfet  = -v(cellm)
+meas dc icell_max  MAX icell
+meas dc vfet_max   MAX vfet
+meas dc vtp_min    MIN v(tpr)
+meas dc vx5_min    MIN v(x5)
+meas dc icell_380  FIND icell AT=3.80
+meas dc icell_420  FIND icell AT=4.19
+echo "RESULT icell_max $&icell_max"
+echo "RESULT vfet_max $&vfet_max"
+echo "RESULT vtp_min $&vtp_min"
+echo "RESULT vx5_min $&vx5_min"
+echo "RESULT icell_380 $&icell_380"
+echo "RESULT icell_420 $&icell_420"
+quit
+.endc
+.end
