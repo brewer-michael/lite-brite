@@ -60,7 +60,8 @@ mosquitto_pub -h <broker> -u <user> -P <pass> -r -t lite-brite/entryway/msg/test
 ```
 
 It should appear within about 2-3 seconds of the sensor seeing you, then
-clear itself. A **static IP** (`manual_ip:` in the device YAML) shortens the delay.
+clear itself. A fixed address with a long DHCP lease shortens the delay
+([programming guide](programming-guide.md#give-it-a-fixed-address)).
 
 ## 7. The delivery test
 

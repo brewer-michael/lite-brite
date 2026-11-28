@@ -35,7 +35,7 @@ multimeter in series with the battery; the settings below let you tune it.
 | State | Draw | Notes |
 | --- | --- | --- |
 | Deep sleep | ~35 µA | XIAO ESP32-S3 ~14 µA, AM312 PIR ~15 µA, battery divider ~5 µA, switch leakage |
-| Waking and connecting | ~100 mA for ~1.5 s | Faster with a static IP; the cached access point skips the Wi-Fi scan |
+| Waking and connecting | ~100 mA for ~1.5 s | The cached access point skips the Wi-Fi scan; the cached DHCP lease skips DHCP (see [Fixed address](#fixed-address)) |
 | Listening after motion | ~30 mA | CPU at 80 MHz, Wi-Fi in modem-sleep between beacons |
 | Showing a message | ~0.5 A | 256 LEDs idle at ~0.7 mA each (~180 mA) plus the lit text |
 
@@ -57,6 +57,36 @@ spent listening in case Home Assistant is about to send something.
 
 (85 % of rated capacity counted as usable; hourly check-ins included.)
 
+## Fixed address
+
+Give the sign a fixed address with a reservation in your router, after its
+first boot on DHCP. The steps are in the
+[programming guide](programming-guide.md#give-it-a-fixed-address).
+
+A reservation alone fixes the address, but the sign still asks DHCP for it
+on every wake. The device YAML turns on ESPHome's `lease_cache`, so wakes
+reuse the cached lease and skip DHCP. This needs a lease time of a day or
+more on the sign's network. Setting the address in `manual_ip:` saves the
+same time.
+
+What skipping DHCP saves (estimates, not measurements of this build): DHCP
+takes about 0.3-1 s at ~100 mA.
+- **Walk-bys:** the text appears 0.3-1 s sooner. The battery cost doesn't
+  change, because the sign listens until 20 s after the last motion however
+  fast it connected.
+- **Hourly check-ins** (24 a day) end that much sooner: 0.2-0.7 mAh a day
+  saved.
+
+| Day | Per day | Gain, 3000 mAh | Gain, 5000 mAh |
+| --- | --- | --- | --- |
+| Quiet | ~8 mAh → 7.3-7.8 mAh | +1-4 weeks | +2-7 weeks |
+| Typical | ~17 mAh → 16.3-16.8 mAh | +2-6 days | +3-11 days |
+| Busy | ~32 mAh → 31.3-31.8 mAh | +1-2 days | +1-3 days |
+
+The quieter the day, the bigger the share the check-ins have, and the more
+it helps. On a typical day the 20 s listen after motion and the LEDs cost
+far more. The **Listen after motion** setting below is the bigger lever.
+
 ## Tuning
 
 All from the sign's device page in Home Assistant:
@@ -70,8 +100,7 @@ All from the sign's device page in Home Assistant:
 
 Other things that help:
 
-- **Static IP** (`manual_ip:` under `wifi:` in the device YAML): skips DHCP, so every wake
-  is shorter.
+- **Fixed address** with a long DHCP lease: see [Fixed address](#fixed-address).
 - **Broker by IP address**, not a `.local` name.
 - **PIR placement**: aim it at the doorway, not at a busy hallway or a
   heating vent, and keep it away from the Wi-Fi antenna. False triggers are

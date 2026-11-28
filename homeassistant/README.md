@@ -254,7 +254,7 @@ Each registers as its own device. The scripts and the blueprint take a
 | Entities are `unavailable` | Normal while the sign sleeps for the entities that need it awake; **Battery**, **Waiting messages** and the settings keep their last values. If everything is unavailable for more than the check-in interval, the sign isn't waking: battery, or look at the **Last wake reason**. |
 | A message never shows | **Waiting messages** is 1? Then the sign hasn't woken: PIR, or the message has `when: motion` and nobody walked past. It's 0? The message was shown, expired (**Message** event says which), or rejected as `invalid`. |
 | The message shows to the wrong person | See *Things to know* above; add a door sensor or a condition. |
-| Shows up late | The sign takes 2-3 s from motion to text. Longer usually means a slow Wi-Fi join: static IP, broker by IP, 2.4 GHz network close by. |
+| Shows up late | The sign takes 2-3 s from motion to text. Longer usually means a slow Wi-Fi join: a fixed address with a long DHCP lease ([programming guide](../docs/programming-guide.md#give-it-a-fixed-address)), broker by IP, 2.4 GHz network close by. |
 | Script says `mqtt.publish` failed | The MQTT integration isn't connected to the broker. |
 | Blueprint import fails | Paste the GitHub URL exactly; Home Assistant needs internet access to fetch it. Alternatively copy the file into `blueprints/automation/lite_brite/` in your config folder and reload automations. |
 | Expiry doesn't work | The sign's clock: `state` topic's `clock` field is `false`. NTP server reachable? |

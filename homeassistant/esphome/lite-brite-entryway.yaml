@@ -53,11 +53,17 @@ wifi:
   fast_connect: true        # skip the scan on every wake
   power_save_mode: light    # modem sleep between beacons while the sign lingers
   reboot_timeout: 0s
-  # A static IP makes every wake 0.5-2 s faster. Pick one outside the router's DHCP range:
+  # Fixed address: the sign joins on DHCP, so it shows up in the router's client
+  # list on its first boot; reserve its address there (Omada: Clients).
+  # lease_cache keeps that lease in RTC memory, so later wakes skip DHCP until
+  # the lease is half used (docs/power.md#fixed-address).
+  lease_cache: true
+  # Or, once the address is reserved, set it here too (dns1 is needed for sntp):
   # manual_ip:
   #   static_ip: 192.168.1.60
   #   gateway: 192.168.1.1
   #   subnet: 255.255.255.0
+  #   dns1: 192.168.1.1
 
 time:
   - platform: sntp

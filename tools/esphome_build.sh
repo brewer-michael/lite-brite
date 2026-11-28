@@ -9,9 +9,10 @@
 set -e
 work=/tmp/lite-brite-esphome
 mkdir -p "$work"
-sed -e '/^  - source:$/,/^      path: firmware\/components$/c\  - source:\n      type: local\n      path: /repo/firmware/components' \
-    -e 's/^    refresh: 0s$//' \
-    /repo/homeassistant/esphome/lite-brite-entryway.yaml > "$work/lite-brite-entryway.yaml"
+# tr: a Windows checkout has CRLF line endings, which the sed patterns don't match.
+tr -d '\r' < /repo/homeassistant/esphome/lite-brite-entryway.yaml |
+  sed -e '/^  - source:$/,/^      path: firmware\/components$/c\  - source:\n      type: local\n      path: /repo/firmware/components' \
+      -e 's/^    refresh: 0s$//' > "$work/lite-brite-entryway.yaml"
 grep -q "path: /repo/firmware/components" "$work/lite-brite-entryway.yaml" || { echo "FAIL: couldn't point the YAML at the local component"; exit 1; }
 cat > "$work/secrets.yaml" <<'EOF'
 wifi_ssid: "ci-network"

@@ -70,6 +70,31 @@ Home Assistant:
   the firmware-update entity.
 - **Device Builder:** shows the device online while it's awake.
 
+### Give it a fixed address
+
+The sign joins on DHCP, so you don't need to know its address before the
+first install.
+1. After the first boot, find `lite-brite-entryway` in your router's client
+   list (Omada: **Clients**) and reserve the address it got, or a free one,
+   for its MAC. Press the XIAO's reset button so it picks up the reserved
+   address.
+2. Set the DHCP lease time on the sign's network to a day or more (Omada:
+   the LAN network's DHCP settings).
+
+The device YAML has ESPHome's `lease_cache: true`. After one DHCP request,
+the sign keeps the lease in RTC memory and later wakes skip DHCP. A wake
+asks DHCP again only when the lease is half used, then caches the new one.
+With a lease of a day, that's one request in every twelve hours. With a lease
+of an hour or two, most hourly check-ins still ask.
+
+You can also put the reserved address in `manual_ip:` under `wifi:` (the
+commented example in the YAML) and **Install** again. It does the same with
+no lease to track. Include `dns1` (usually the router), or the clock can't
+look up its time server.
+
+What it saves is in [power.md](power.md#fixed-address): mostly speed, and a
+little battery.
+
 ## 3. Watch it run
 
 In Device Builder, **Logs** on the device card shows the log, over Wi-Fi
@@ -129,8 +154,8 @@ Two kinds of settings:
 | `usb_sense_pin` | -1 | Optional input that reads high while USB power is connected. |
 | `always_powered` | false | true: never sleep (mains/USB-powered sign). |
 
-The rest of the YAML is standard ESPHome: `wifi:` (add `manual_ip:` for a
-static IP, which makes every wake 0.5-2 s faster), `time:` (point `sntp` at
+The rest of the YAML is standard ESPHome: `wifi:` (fixed address: see
+[Give it a fixed address](#give-it-a-fixed-address)), `time:` (point `sntp` at
 your router if the sign's network has no internet), `logger:`, `api:`,
 `ota:`.
 
