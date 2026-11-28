@@ -5,7 +5,7 @@
 #include "lb/Policy.h"
 
 // Board-level I/O: wake reason, motion sensor, battery and USB sensing, and
-// deep sleep. Pins come from include/config.h.
+// deep sleep. Pins come from lb_config.h (set by the device YAML).
 namespace board {
 
 lb::WakeReason wakeReason();
@@ -30,5 +30,9 @@ int64_t uptimeSeconds();
 // Enters deep sleep. Wakes after `seconds` (0 = no timer) and, if armMotion,
 // when the PIR output goes active. Never returns.
 [[noreturn]] void deepSleep(uint32_t seconds, bool armMotion);
+
+// From now on deepSleep() shuts ESPHome down cleanly first. Call once setup is
+// past the early re-arm naps.
+void teardownOnSleep();
 
 }  // namespace board

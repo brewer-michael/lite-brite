@@ -58,33 +58,29 @@ reminders (trash night, umbrella, packages) work the same way; see
 
 ## Flashing the firmware
 
-The [programming guide](docs/programming-guide.md) has the long version.
-You need [PlatformIO](https://platformio.org/) (the VS Code extension or
-`pip install platformio`).
+The sign is an ESPHome device, built and flashed by **ESPHome Device Builder**
+in Home Assistant. Nothing is installed on your computer. The
+[programming guide](docs/programming-guide.md) has the details:
 
-```sh
-cd firmware
-cp include/secrets.example.h include/secrets.h   # then edit: Wi-Fi, MQTT broker IP and login
-pio run -t upload                                # build and flash the XIAO ESP32-S3 over USB
-pio device monitor                               # watch it connect (115200 baud)
-```
+1. In Device Builder, add the secrets: Wi-Fi, MQTT broker IP and login.
+2. Create a device from
+   [`homeassistant/esphome/lite-brite-entryway.yaml`](homeassistant/esphome/lite-brite-entryway.yaml).
+3. **Install** over USB the first time.
 
 The sign appears in Home Assistant as **Entryway sign**. Pins, panel size and
-layout, device name and power thresholds are in
-[`firmware/include/config.h`](firmware/include/config.h). Later updates can
-go over Wi-Fi: turn on the sign's **Stay awake** switch in Home Assistant, then
-`LB_OTA_PASSWORD=... pio run -e xiao_esp32s3_ota -t upload`.
+layout, device name and the LED current cap are options in that YAML. Later
+updates go over Wi-Fi: turn on the sign's **Stay awake** switch, then install
+from Home Assistant or Device Builder.
 
 ## Repository layout
 
 | Path | What's there |
 | --- | --- |
-| [`firmware/`](firmware) | PlatformIO project for the ESP32-S3 |
+| [`firmware/components/lite_brite/`](firmware/components/lite_brite) | The ESPHome component: wake/connect/show/sleep state machine, LED driver, MQTT |
 | [`firmware/lib/litebrite_core/`](firmware/lib/litebrite_core) | Hardware-independent core: message format, text layout, font and icons, playback, power limiting, battery and sleep policy, Home Assistant discovery. Unit-tested on your computer. |
-| [`firmware/src/`](firmware/src) | The device: wake/connect/show/sleep state machine, LED driver, Wi-Fi, MQTT |
 | [`firmware/src/sim/`](firmware/src/sim) | Desktop simulator |
 | [`firmware/assets/`](firmware/assets) | The font and icons as editable ASCII art |
-| [`homeassistant/`](homeassistant) | Scripts, blueprint, example automations, dashboard card |
+| [`homeassistant/`](homeassistant) | The ESPHome device YAML, scripts, blueprint, example automations, dashboard card |
 | [`docs/`](docs) | [Build guide (HTML)](docs/build-guide.html), [bill of materials](docs/bom.md), [build guide part 1 (breadboard)](docs/build-guide-breadboard.md) and [part 2 (perfboard and case)](docs/build-guide-final.md), [programming guide](docs/programming-guide.md), [hardware reference](docs/hardware.md), [first power-up checklist](docs/bring-up.md), [power](docs/power.md), [MQTT API](docs/mqtt-api.md) |
 | [`enclosure/`](enclosure) | Parametric OpenSCAD model of the 3D-printed case |
 | [`tools/`](tools) | Asset generator and GIF previewer |
@@ -94,7 +90,8 @@ go over Wi-Fi: turn on the sign's **Stay awake** switch in Home Assistant, then
 ```sh
 cd firmware
 pio test -e native                  # unit tests for the core, on your computer
-pio run -e xiao_esp32s3             # firmware build
+# device firmware, compiled as Device Builder does (from the repo root, in Docker):
+#   docker run --rm -v "$PWD:/repo:ro" --entrypoint sh ghcr.io/esphome/esphome:2026.11.0 /repo/tools/esphome_build.sh
 pio run -e sim                      # desktop simulator
 cd ..
 python3 tools/preview.py --out /tmp/test.gif '{"text": "Hi :heart:", "effect": "pulse"}'

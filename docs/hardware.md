@@ -39,8 +39,8 @@ safe voltage if the firmware's own low-battery handling is ever bypassed.
 
 ## Wiring
 
-GPIO numbers are the firmware defaults; change them in
-`firmware/include/config.h` (or with `-D` flags in `platformio.ini`) if you
+GPIO numbers are the firmware defaults; change them with the `lite_brite:`
+options in the device's ESPHome YAML (`led_data_pin`, `pir_pin`, ...) if you
 wire differently. The motion sensor must be on an RTC-capable GPIO (0-21 on
 the ESP32-S3) to wake the chip from deep sleep.
 
@@ -123,11 +123,10 @@ Notes:
   (`pio device monitor`) to watch the first connection. Without a computer,
   the sign shows a green ✓ when it has connected, or a red Wi-Fi symbol / "No
   MQTT" if it couldn't.
-- The XIAO's USB serial port disappears whenever the chip sleeps. After
+- The log (Device Builder → Logs) stops whenever the chip sleeps. After
   power-on the sign stays awake for a minute; for longer debugging sessions
-  turn on **Stay awake** in Home Assistant, or temporarily add
-  `-D LB_ALWAYS_POWERED=1` to the environment's `build_flags` so it never
-  sleeps.
+  turn on **Stay awake** in Home Assistant, or temporarily set
+  `always_powered: true` in the device YAML so it never sleeps.
 
 ## Checking the panel wiring
 
@@ -137,24 +136,24 @@ diagnostic button; enable it on the device page). The top-left LED lights
 red, top-right green, bottom-left blue, and a white dot walks along each row
 left to right, top to bottom. If it doesn't look like that:
 
-| What you see | Fix (in `platformio.ini` `build_flags`) |
+| What you see | Fix (under `lite_brite:` in the device YAML, then Install) |
 | --- | --- |
-| Red is top-right (mirrored) | `-D LB_MATRIX_FLIP_X=1` |
-| Red is bottom-left (upside down) | `-D LB_MATRIX_FLIP_Y=1` |
-| The dot jumps around | Toggle `LB_MATRIX_SERPENTINE` or `LB_MATRIX_COLUMN_MAJOR` |
-| Colors are wrong (red shows green) | `-D LB_LED_COLOR_ORDER=RGB` (or another order) |
+| Red is top-right (mirrored) | `matrix_flip_x: true` |
+| Red is bottom-left (upside down) | `matrix_flip_y: true` |
+| The dot jumps around | Toggle `matrix_serpentine` or `matrix_column_major` |
+| Colors are wrong (red shows green) | `color_order: RGB` (or another order) |
 
 ## Other panels
 
 - **Longer tickers:** chain a second 8 × 32 panel after the first and set
-  `-D LB_MATRIX_WIDTH=64`. Raise `LB_LED_MAX_MA` only if your battery and
+  `matrix_width: 64` in the device YAML. Raise `led_max_ma` only if your battery and
   switch can supply it.
 - **Taller panels:** 16-row panels double the font size automatically
-  (`-D LB_MATRIX_HEIGHT=16`).
-- **Mains or USB power:** build the `esp32s3_devkitc` environment (or add
-  `-D LB_ALWAYS_POWERED=1`) and the sign never sleeps. If you then run the
+  (`matrix_height: 16`).
+- **Mains or USB power:** set `always_powered: true` in the device YAML and
+  the sign never sleeps. If you then run the
   panel from 5 V, add a 74AHCT125 level shifter on the data line.
-- **Other boards:** any ESP32-S3 works. Set the pins, and `-D LB_PIN_VBAT=-1`
-  if you don't have a battery divider. ESP32-C3/C6 boards should work too but
+- **Other boards:** any ESP32-S3 works. Set the pins (and the YAML's
+  `esp32: board:`), and `battery_pin: -1` if you don't have a battery divider. ESP32-C3/C6 boards should work too but
   haven't been tried; their motion wake uses a different GPIO mechanism
   (already handled in `firmware/src/hw/Board.cpp`).

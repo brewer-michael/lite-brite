@@ -70,7 +70,7 @@ Revision 3 plus what the first attempt fixed. Everything it over-complicated is 
 | **New:** L12, j9 to T+ col 9 | Strip 9 lost its switched feed. L12 brings BAT+ to the divider. |
 | **New:** W16, the panel's input-plug red lead to g27 | The panel gets LED+ at its input end as well as in the middle, for full brightness at the first LEDs |
 | **New charger:** HiLetgo TP4056 + DW01A USB-C board, in the 6091's place | It's on hand, charges at 1 A, and adds cell protection. It is charged from USB-A with an A-to-C cable, because the board has no CC resistors. |
-| **Firmware:** one build for every board, LED cap 1.0 A by default | No per-board OTA targets. Home Assistant's device page shows "XIAO-ESP32S3-rev4, LED cap 1000 mA". |
+| **Firmware:** one ESPHome device (built and updated by Device Builder in Home Assistant), LED cap 1.0 A by default | No per-board OTA targets. Home Assistant's device page shows "XIAO-ESP32S3-rev4, LED cap 1000 mA". |
 
 Decisions made along the way:
 - **Peak current.** Full white at the 1.0 A cap during a Wi-Fi burst peaks at 1.53 A from a 3.8 V cell,

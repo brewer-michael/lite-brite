@@ -1,7 +1,6 @@
-#include "App.h"
+#include "sign.h"
 
 #include <Arduino.h>
-#include <ArduinoOTA.h>
 #include <esp_random.h>
 
 #include <algorithm>
@@ -9,26 +8,23 @@
 #include <cstring>
 #include <type_traits>
 
-#include "config.h"
-#include "hw/Board.h"
+#include "esphome/core/application.h"
+#include "esphome/core/helpers.h"
+#include "esphome/core/log.h"
+#include "lb_board.h"
+#include "lb_config.h"
+#include "lb_net.h"
 #include "lb/Battery.h"
 #include "lb/HomeAssistant.h"
 #include "lb/Render.h"
 #include "lb/Version.h"
 
-#if LB_DEBUG
-#define LOG(fmt, ...) Serial.printf("[%6lu] " fmt "\n", static_cast<unsigned long>(millis()), ##__VA_ARGS__)
-#else
-#define LOG(...) \
-  do {           \
-  } while (0)
-#endif
+#define LOG(fmt, ...) ESP_LOGI("lite_brite", fmt, ##__VA_ARGS__)
 
 namespace {
 
 constexpr uint32_t kRtcMagic = 0x4C425254;  // "LBRT"
-constexpr uint32_t kRtcVersion = 4;
-constexpr uint32_t kFastConnectMs = 4000;  // then retry with a full scan
+constexpr uint32_t kRtcVersion = 5;  // 5: ESPHome owns the Wi-Fi AP cache
 constexpr uint32_t kMqttTimeoutMs = 6000;
 constexpr uint32_t kSyncTimeoutMs = 2000;
 constexpr uint32_t kFlushTimeoutMs = 2000;
@@ -51,7 +47,6 @@ struct RtcState {
   uint32_t magic;
   uint32_t version;
   uint32_t wakes;
-  net::ApCache ap;
   uint8_t settings[sizeof(lb::Settings)];
   uint8_t batteryLevel;
   uint8_t rearmNaps;  // consecutive naps waiting for the PIR to settle
@@ -128,7 +123,7 @@ std::string lowerTrim(const std::string& s) {
 
 }  // namespace
 
-App::App()
+Sign::Sign()
     : topics_(LB_TOPIC_PREFIX, LB_DEVICE_ID),
       hostname_(std::string("lite-brite-") + LB_DEVICE_ID),
       leds_(LB_PIN_LED_DATA, LB_PIN_LED_POWER, LB_LED_POWER_ACTIVE_HIGH, LB_MATRIX_WIDTH * LB_MATRIX_HEIGHT),
@@ -147,13 +142,7 @@ App::App()
 // ---------------------------------------------------------------------------
 // Boot
 
-void App::setup() {
-#if LB_DEBUG
-  Serial.begin(115200);
-#if ARDUINO_USB_CDC_ON_BOOT && ARDUINO_USB_MODE
-  Serial.setTxTimeoutMs(0);  // never stall when no computer is listening
-#endif
-#endif
+void Sign::setup() {
   wake_ = board::wakeReason();
   if (g_rtc.magic != kRtcMagic || g_rtc.version != kRtcVersion) {
     std::memset(&g_rtc, 0, sizeof(g_rtc));
@@ -223,12 +212,12 @@ void App::setup() {
       lb::batteryLevelName(battery_), usb_);
 
   playlist_.configure(playDefaults(), LB_MATRIX_WIDTH, LB_MATRIX_HEIGHT);
-  net::startWifi(g_rtc.ap, hostname_.c_str());
+  board::teardownOnSleep();
   phase_ = Phase::Connecting;
   phaseStartMs_ = millis();
 }
 
-void App::loop() {
+void Sign::loop() {
   const uint32_t now = millis();
   pollMotion(now);
 
@@ -245,27 +234,20 @@ void App::loop() {
       break;
   }
   renderFrame();
-  idle();
 }
 
 // ---------------------------------------------------------------------------
 // Connecting
 
-void App::stepConnecting(uint32_t now) {
+void Sign::stepConnecting(uint32_t now) {
   const uint32_t elapsed = now - phaseStartMs_;
   if (!net::wifiConnected()) {
-    if (g_rtc.ap.valid && !scanFallback_ && elapsed > kFastConnectMs) {
-      LOG("cached access point didn't answer; scanning");
-      g_rtc.ap.valid = false;
-      scanFallback_ = true;
-      net::restartWifiWithScan();
-    }
+    // ESPHome's wifi component connects (fast connect, then a scan) and retries.
     const uint32_t timeout = wake_ == lb::WakeReason::PowerOn ? 2 * LB_WIFI_TIMEOUT_MS : LB_WIFI_TIMEOUT_MS;
     if (elapsed > timeout) failConnect("Wi-Fi");
     return;
   }
   if (!mqttStarted_) {
-    net::rememberAp(g_rtc.ap);
     LOG("Wi-Fi up in %lums, rssi %d", static_cast<unsigned long>(elapsed), net::rssi());
     mqttStarted_ = startMqtt();
     mqttStartMs_ = now;
@@ -279,7 +261,7 @@ void App::stepConnecting(uint32_t now) {
   }
 }
 
-bool App::startMqtt() {
+bool Sign::startMqtt() {
   static std::string willTopic;
   willTopic = topics_.awake();
   Mqtt::Config cfg;
@@ -292,7 +274,7 @@ bool App::startMqtt() {
   return mqtt_.start(cfg);
 }
 
-void App::onMqttConnected() {
+void Sign::onMqttConnected() {
   LOG("MQTT connected");
   handledConnects_ = mqtt_.connectCount();
   subscribe();
@@ -304,7 +286,7 @@ void App::onMqttConnected() {
   phaseStartMs_ = millis();
 }
 
-void App::subscribe() {
+void Sign::subscribe() {
   mqtt_.publish(topics_.awake(), "ON", true, 1);
   if (motionSeen_) {
     mqtt_.publish(topics_.motion(), "ON", false, 0);
@@ -316,7 +298,7 @@ void App::subscribe() {
   mqtt_.subscribe(topics_.sync());
 }
 
-void App::failConnect(const char* what) {
+void Sign::failConnect(const char* what) {
   LOG("%s connection failed", what);
   const bool wifi = std::strcmp(what, "Wi-Fi") == 0;
   if (wake_ == lb::WakeReason::PowerOn && !connectFailedShown_) {
@@ -333,7 +315,7 @@ void App::failConnect(const char* what) {
   goToSleep();
 }
 
-void App::onSynced() {
+void Sign::onSynced() {
   LOG("%s: %u message(s) waiting", synced_ ? "synced" : "sync timed out", static_cast<unsigned>(queue_.size()));
   phase_ = Phase::Running;
   phaseStartMs_ = millis();
@@ -358,7 +340,7 @@ void App::onSynced() {
 // ---------------------------------------------------------------------------
 // Incoming MQTT
 
-void App::drainInbox() {
+void Sign::drainInbox() {
   MqttMessage msg;
   while (mqtt_.poll(msg)) {
     std::string_view rest;
@@ -381,7 +363,7 @@ void App::drainInbox() {
   }
 }
 
-void App::handleMessage(const std::string& slot, const std::string& payload) {
+void Sign::handleMessage(const std::string& slot, const std::string& payload) {
   if (payload.empty()) {  // cleared by Home Assistant (or our own echo)
     queue_.remove(slot);
     if (playlist_.remove(slot)) LOG("'%s' withdrawn", slot.c_str());
@@ -405,11 +387,11 @@ void App::handleMessage(const std::string& slot, const std::string& payload) {
   stateDirty_ = true;
 }
 
-bool App::clockTrusted() const {
+bool Sign::clockTrusted() const {
   return g_rtc.ntpSynced && board::uptimeSeconds() - g_rtc.lastNtpSync < kClockTrustSeconds;
 }
 
-void App::considerSentTime(int64_t sent) {
+void Sign::considerSentTime(int64_t sent) {
   // Home Assistant's scripts stamp messages with the time they were sent, so
   // "now" is at least that. Use it only to correct a clock that ran a little
   // slow in deep sleep: a bigger gap means the sender's clock is off, and
@@ -419,7 +401,7 @@ void App::considerSentTime(int64_t sent) {
   if (sent > wall && sent - wall <= kMaxSentCorrection) net::setClockAtLeast(sent);
 }
 
-void App::handleSetting(std::string_view key, const std::string& payload) {
+void Sign::handleSetting(std::string_view key, const std::string& payload) {
   lb::SettingId id;
   if (!lb::findSetting(key, id) || payload.empty()) return;
   settingsSeen_ |= 1u << static_cast<unsigned>(id);
@@ -439,7 +421,7 @@ void App::handleSetting(std::string_view key, const std::string& payload) {
   if (canonical != payload) mqtt_.publish(topics_.setting(std::string(key)), canonical, true, 1);
 }
 
-void App::runCommand() {
+void Sign::runCommand() {
   const std::string cmd = lowerTrim(pendingCommand_);
   pendingCommand_.clear();
   mqtt_.publish(topics_.command(), "", true, 1);  // consume the retained command
@@ -462,27 +444,25 @@ void App::runCommand() {
     beginShow();
   } else if (cmd == "reboot") {
     flush(kFlushTimeoutMs);
-    ESP.restart();
+    esphome::App.safe_reboot();
   }
 }
 
 // ---------------------------------------------------------------------------
 // Running
 
-void App::stepRunning(uint32_t now) {
+void Sign::stepRunning(uint32_t now) {
   if (mqtt_.connectCount() != handledConnects_ && mqtt_.connected()) {
     LOG("MQTT reconnected");  // clean session: subscribe again
     handledConnects_ = mqtt_.connectCount();
     subscribe();
   }
   drainInbox();
-  if (ntp_.active()) {
-    if (ntp_.poll()) {
-      g_rtc.ntpSynced = true;
-      g_rtc.lastNtpSync = board::uptimeSeconds();
-      g_rtc.ntpFailures = 0;
-      LOG("clock set");
-    } else if (!ntp_.active()) {
+  if (ntpWaiting_) {
+    if (clockSynced_) {
+      ntpWaiting_ = false;
+    } else if (now - ntpWaitStartMs_ > LB_NTP_WAIT_MS) {
+      ntpWaiting_ = false;
       ntpFailed();
     }
   }
@@ -492,25 +472,33 @@ void App::stepRunning(uint32_t now) {
     expireMessages();
   }
   checkMaintenance(now);
-  if (otaStarted_) ArduinoOTA.handle();
   queueShowableMessages(now);
   if (ntpDue_ && !showing_) {
+    // ESPHome's sntp asks on its own once Wi-Fi is up; give it a moment.
     ntpDue_ = false;
-    ntp_.start(LB_NTP_SERVER);
-    if (!ntp_.active()) ntpFailed();  // couldn't even send (DNS failure)
+    ntpWaiting_ = !clockSynced_;
+    ntpWaitStartMs_ = now;
   }
   if (stateDirty_ && !showing_) publishState();
   if (!lb::keepAwake(awakeState(millis()))) goToSleep();
 }
 
-void App::ntpFailed() {
+void Sign::ntpFailed() {
   if (g_rtc.ntpFailures < 255) ++g_rtc.ntpFailures;
   g_rtc.nextNtpAttempt = board::uptimeSeconds() + ntpRetrySeconds(g_rtc.ntpFailures);
   LOG("NTP failed %u time(s); next try in %llds", g_rtc.ntpFailures,
       static_cast<long long>(ntpRetrySeconds(g_rtc.ntpFailures)));
 }
 
-void App::pollMotion(uint32_t now) {
+void Sign::onClockSynced() {
+  clockSynced_ = true;
+  g_rtc.ntpSynced = true;
+  g_rtc.lastNtpSync = board::uptimeSeconds();
+  g_rtc.ntpFailures = 0;
+  LOG("clock set");
+}
+
+void Sign::pollMotion(uint32_t now) {
   // On a long-running (USB-powered) sign, forget motion from long ago so
   // millis() wrap-around can never make it look recent.
   if (motionSeen_ && !pirHigh_ && now - lastMotionMs_ > 600000u) motionSeen_ = false;
@@ -521,7 +509,7 @@ void App::pollMotion(uint32_t now) {
   if (high && !pirStuck_ && now - pirHighSinceMs_ < kMaxPirHighMs) noteMotion(now);
 }
 
-void App::noteMotion(uint32_t now) {
+void Sign::noteMotion(uint32_t now) {
   // A fresh visit (motion after a quiet spell) may see messages again.
   if (!motionSeen_ || now - lastMotionMs_ > lb::kPresenceWindowMs) shownSeqs_.clear();
   motionSeen_ = true;
@@ -532,7 +520,7 @@ void App::noteMotion(uint32_t now) {
   }
 }
 
-void App::expireMessages() {
+void Sign::expireMessages() {
   // Expiry needs a clock NTP vouched for. Without one, fail safe: a stale
   // reminder may still show, but a valid one is never dropped.
   if (!clockTrusted()) return;
@@ -546,7 +534,7 @@ void App::expireMessages() {
   }
 }
 
-void App::queueShowableMessages(uint32_t now) {
+void Sign::queueShowableMessages(uint32_t now) {
   if (wiring_ || !canLight()) return;
   const bool present = lb::someonePresent(awakeState(now));
   const int64_t clock = clockTrusted() ? net::wallClock() : 0;
@@ -558,18 +546,18 @@ void App::queueShowableMessages(uint32_t now) {
   if (playlist_.active() && !showing_) beginShow();
 }
 
-bool App::canLight() const {
+bool Sign::canLight() const {
   return usb_ || LB_ALWAYS_POWERED ||
          (battery_ != lb::BatteryLevel::Critical && battery_ != lb::BatteryLevel::Empty);
 }
 
-void App::showNow(const lb::Message& msg) {
+void Sign::showNow(const lb::Message& msg) {
   if (!canLight()) return;
   playlist_.add(msg);
   beginShow();
 }
 
-void App::beginShow() {
+void Sign::beginShow() {
   if (showing_) return;
   if (!leds_.powerOn()) {
     LOG("LED power-on failed");
@@ -581,7 +569,7 @@ void App::beginShow() {
   nextFrameUs_ = micros();
 }
 
-void App::endShow() {
+void Sign::endShow() {
   leds_.powerOff();
   showing_ = false;
   wiring_ = false;
@@ -590,7 +578,7 @@ void App::endShow() {
   stateDirty_ = true;
 }
 
-void App::renderFrame() {
+void Sign::renderFrame() {
   if (!showing_) return;
   const uint32_t nowUs = micros();
   if (static_cast<int32_t>(nowUs - nextFrameUs_) < 0) return;
@@ -633,7 +621,7 @@ void App::renderFrame() {
   }
 }
 
-void App::onShown(const lb::Message& msg) {
+void Sign::onShown(const lb::Message& msg) {
   lastActivityMs_ = millis();
   if (msg.seq == 0) return;  // the sign's own status/test messages (never queued)
   LOG("shown '%s'", msg.slot.c_str());
@@ -648,23 +636,23 @@ void App::onShown(const lb::Message& msg) {
   stateDirty_ = true;
 }
 
-void App::showBlocking(const lb::Message& msg) {
+void Sign::showBlocking(const lb::Message& msg) {
   showNow(msg);
   while (showing_) {
     renderFrame();
+    esphome::App.feed_wdt();
     delay(1);
   }
 }
 
-void App::clearSlot(const std::string& slot) {
+void Sign::clearSlot(const std::string& slot) {
   mqtt_.publish(topics_.message(slot), "", true, 1);  // deletes the retained message
   queue_.remove(slot);
   stateDirty_ = true;
 }
 
-void App::checkMaintenance(uint32_t now) {
+void Sign::checkMaintenance(uint32_t now) {
   if (!settings_.stayAwake) return;
-  if (!otaStarted_) startOta();
   if (!alwaysOn_ && static_cast<int32_t>(now - maintenanceSinceMs_) > static_cast<int32_t>(LB_MAINTENANCE_MAX_MIN * 60000UL)) {
     LOG("maintenance mode timed out");
     settings_.stayAwake = false;
@@ -673,28 +661,10 @@ void App::checkMaintenance(uint32_t now) {
   }
 }
 
-void App::startOta() {
-  ArduinoOTA.setHostname(hostname_.c_str());
-  ArduinoOTA.setPassword(LB_OTA_PASSWORD);
-  ArduinoOTA.onStart([this]() {
-    otaBusy_ = true;
-    if (showing_) endShow();
-    LOG("OTA update starting");
-  });
-  ArduinoOTA.onEnd([this]() { otaBusy_ = false; });
-  ArduinoOTA.onError([this](ota_error_t error) {
-    otaBusy_ = false;
-    LOG("OTA error %d", static_cast<int>(error));
-  });
-  ArduinoOTA.begin();
-  otaStarted_ = true;
-  LOG("OTA ready at %s.local", hostname_.c_str());
-}
-
 // ---------------------------------------------------------------------------
 // Outgoing MQTT
 
-void App::publishState() {
+void Sign::publishState() {
   lb::DeviceStatus s;
   if (board::hasBatterySense()) {
     s.batteryPercent = lb::batteryPercent(batteryMv_);
@@ -712,11 +682,13 @@ void App::publishState() {
   stateDirty_ = false;
 }
 
-void App::publishDiscovery() {
+void Sign::publishDiscovery() {
   lb::DeviceInfo info;
   info.name = LB_DEVICE_NAME;
   info.model = "LED sign " + std::to_string(LB_MATRIX_WIDTH) + "x" + std::to_string(LB_MATRIX_HEIGHT);
   info.hardware = std::string(LB_BOARD_NAME) + ", LED cap " + std::to_string(LB_LED_MAX_MA) + " mA";
+  char mac[esphome::MAC_ADDRESS_PRETTY_BUFFER_SIZE];
+  info.mac = esphome::get_mac_address_pretty_into_buffer(mac);
   info.version = lb::kFirmwareVersion;
   info.supportUrl = lb::kProjectUrl;
   info.motionSensor = board::hasMotionSensor();
@@ -729,7 +701,7 @@ void App::publishDiscovery() {
   }
 }
 
-void App::publishMissingSettings() {
+void Sign::publishMissingSettings() {
   // Settings that have never been set in Home Assistant get the sign's
   // current value, so the entities show something sensible.
   for (size_t i = 0; i < lb::kSettingCount; ++i) {
@@ -739,15 +711,18 @@ void App::publishMissingSettings() {
   }
 }
 
-void App::flush(uint32_t timeoutMs) {
+void Sign::flush(uint32_t timeoutMs) {
   const uint32_t start = millis();
-  while (mqtt_.connected() && mqtt_.unacked() > 0 && millis() - start < timeoutMs) delay(10);
+  while (mqtt_.connected() && mqtt_.unacked() > 0 && millis() - start < timeoutMs) {
+    esphome::App.feed_wdt();
+    delay(10);
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Power
 
-lb::PlayDefaults App::playDefaults() const {
+lb::PlayDefaults Sign::playDefaults() const {
   lb::PlayDefaults d;
   d.speed = settings_.speed;
   d.durationS = settings_.duration;
@@ -755,14 +730,14 @@ lb::PlayDefaults App::playDefaults() const {
   return d;
 }
 
-lb::AwakeState App::awakeState(uint32_t now) const {
+lb::AwakeState Sign::awakeState(uint32_t now) const {
   lb::AwakeState s;
   s.reason = wake_;
   s.nowMs = now;
   s.motionSeen = motionSeen_;
   s.lastMotionMs = lastMotionMs_;
   s.lastActivityMs = lastActivityMs_;
-  s.busy = showing_ || otaBusy_ || ntpDue_ || ntp_.active() || !pendingCommand_.empty() ||
+  s.busy = showing_ || ntpDue_ || ntpWaiting_ || !pendingCommand_.empty() ||
            phase_ != Phase::Running;
   s.alwaysOn = alwaysOn_;
   s.stayAwake = settings_.stayAwake;
@@ -770,16 +745,7 @@ lb::AwakeState App::awakeState(uint32_t now) const {
   return s;
 }
 
-void App::idle() {
-  if (showing_) {
-    const int32_t waitUs = static_cast<int32_t>(nextFrameUs_ - micros());
-    if (waitUs > 2000) delay(std::min<int32_t>((waitUs - 1000) / 1000, 10));
-  } else {
-    delay(10);
-  }
-}
-
-void App::goToSleep() {
+void Sign::goToSleep() {
   if (showing_) endShow();
   if (mqtt_.connected()) {
     publishState();
@@ -787,16 +753,12 @@ void App::goToSleep() {
     flush(kFlushTimeoutMs);
   }
   mqtt_.stop();
-  net::stopWifi();
   leds_.holdOffDuringSleep();
 
   const lb::SleepPlan plan = lb::planSleep(settings_.wakeInterval, battery_, board::hasMotionSensor());
   g_rtc.checkInAt = board::uptimeSeconds() + plan.timerSeconds;
   LOG("sleeping %lus (motion wake %s), awake for %lums", static_cast<unsigned long>(plan.timerSeconds),
       plan.armMotion ? "on" : "off", static_cast<unsigned long>(millis()));
-#if LB_DEBUG
-  Serial.flush();
-#endif
   if (plan.armMotion && board::motionNow() && plan.timerSeconds > kRearmSeconds) {
     const int64_t up = board::uptimeSeconds();
     if (!pirHigh_ && up - g_rtc.lastMotionRewake > kMotionRewakeGapSeconds) {

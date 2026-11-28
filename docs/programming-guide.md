@@ -1,224 +1,170 @@
 # Programming guide
 
-How to install the tools, build and flash the firmware, watch it run,
-change its settings, update it over Wi-Fi, and find your way around the
-code when you want to change it.
+How to build and flash the sign from Home Assistant, watch it run, change
+its settings, update it over Wi-Fi, and find your way around the code when
+you want to change it.
 
-The firmware is a [PlatformIO](https://platformio.org/) project in
-[`firmware/`](../firmware) for the Seeed XIAO ESP32-S3, written in C++ on
-the Arduino-ESP32 core. You don't need to know C++ to build and flash it.
+The sign is an [ESPHome](https://esphome.io/) device. **ESPHome Device
+Builder**, the Home Assistant add-on, builds and flashes it like any other
+ESPHome device. Its Wi-Fi details live in Device Builder's secrets, and
+updates install from Home Assistant. Nothing needs to be installed on your
+computer.
 
-## 1. Install the tools
+- **ESPHome provides:** Wi-Fi, over-the-air updates, logging and the clock.
+- **The sign's own code provides:** its MQTT session (Home Assistant leaves
+  retained messages for it while it deep-sleeps), the LEDs, motion sensor,
+  battery reading and sleep schedule. That code is the ESPHome component in
+  [`firmware/components/lite_brite`](../firmware/components/lite_brite) plus
+  the portable core in
+  [`firmware/lib/litebrite_core`](../firmware/lib/litebrite_core), both pulled
+  from GitHub at build time.
 
-You need Python 3 and PlatformIO. Two ways:
+## 1. Add the device in ESPHome Device Builder
 
-**VS Code (easiest):** install [VS Code](https://code.visualstudio.com/),
-then the **PlatformIO IDE** extension from the Extensions panel. It installs
-its own Python and toolchains. Open the `firmware` folder as the project
-(File → Open Folder). The PlatformIO toolbar at the bottom has Build (✓),
-Upload (→) and Serial Monitor (🔌) buttons that do what the commands below do.
+1. Home Assistant → **Settings → Add-ons → ESPHome Device Builder** → Open
+   Web UI.
+2. **Secrets** (top right). `wifi_ssid` and `wifi_password` are usually
+   there already; the ESP32 needs a 2.4 GHz network. Add:
 
-**Command line:**
+   ```yaml
+   lite_brite_api_key: "..."          # 32-byte base64: copy the key Device Builder puts in any new device's YAML
+   lite_brite_ota_password: "pick-something"
+   mqtt_broker: "192.168.1.10"        # Home Assistant's IP, if you use the Mosquitto add-on
+   lite_brite_mqtt_user: "lite-brite" # the Home Assistant user you made for the sign
+   lite_brite_mqtt_password: "..."
+   ```
 
-```sh
-pip install platformio
-pio --version
-```
+   Use an IP address for the broker, not `homeassistant.local`: name
+   lookups add a second to every wake.
+3. **+ New device** → name it `lite-brite-entryway` → skip the wizard's
+   code. **Edit** it, replace everything with
+   [`homeassistant/esphome/lite-brite-entryway.yaml`](../homeassistant/esphome/lite-brite-entryway.yaml),
+   and **Save**.
 
-On Windows, use PowerShell or the "PlatformIO Core CLI" terminal. The first
-build downloads the ESP32 toolchain (about 1 GB); let it finish.
+## 2. First install (USB)
 
-**USB driver:** the XIAO ESP32-S3 uses the chip's native USB, which Windows
-10/11, macOS and Linux all support without a driver. On Linux add yourself
-to the `dialout` group (or install PlatformIO's udev rules) so you can open
-the port.
+The XIAO has never run the sign's firmware, so the first install goes over
+USB. SW1 can be in either position: the USB cable powers the XIAO.
 
-## 2. Get the code
+- **Install → Plug into this computer** flashes from your browser (Chrome
+  or Edge) with the XIAO plugged into the computer you're using. This needs
+  Home Assistant open over HTTPS.
+- **Install → Plug into the computer running ESPHome Device Builder** works
+  with the XIAO plugged into the Home Assistant machine.
+- **Without HTTPS:** use **Install → Manual download → Factory format**,
+  then open [web.esphome.io](https://web.esphome.io) in Chrome or Edge →
+  Connect → Install, and pick the downloaded file.
 
-```sh
-git clone https://github.com/brewer-michael/lite-brite.git
-cd lite-brite/firmware
-```
+The first build takes several minutes (toolchain download); later builds
+take one or two. If the port doesn't show up, hold the XIAO's **B** button
+while plugging it in, and try another cable (many USB-C cables are
+charge-only).
 
-## 3. Wi-Fi and MQTT details
+After it boots, the sign scrolls a green "OK!" and three things appear in
+Home Assistant:
+- **The sign's device:** under the MQTT integration, with its settings,
+  battery, motion and buttons. Its hardware line reads
+  "XIAO-ESP32S3-rev4, LED cap 1000 mA".
+- **The ESPHome device:** Home Assistant offers to add `lite-brite-entryway`
+  under **Settings → Devices & services**. Add it with the API key; it gives
+  the firmware-update entity.
+- **Device Builder:** shows the device online while it's awake.
 
-```sh
-cp include/secrets.example.h include/secrets.h
-```
+## 3. Watch it run
 
-Edit `include/secrets.h`:
-
-```c
-#define LB_WIFI_SSID "your-wifi-name"        // 2.4 GHz network; the ESP32 can't join 5 GHz
-#define LB_WIFI_PASSWORD "your-wifi-password"
-#define LB_MQTT_HOST "192.168.1.10"          // Home Assistant's IP, if you use the Mosquitto add-on
-#define LB_MQTT_PORT 1883
-#define LB_MQTT_USER "lite-brite"            // the Home Assistant user you made for the sign
-#define LB_MQTT_PASSWORD "change-me"
-#define LB_OTA_PASSWORD "change-me-too"      // for Wi-Fi updates (section 7)
-```
-
-Use an IP address for the broker, not `homeassistant.local`: name lookups
-add a second to every wake. The optional static-IP lines at the bottom of
-the file save another half second to two seconds per wake; pick an address
-outside your router's DHCP range.
-
-`secrets.h` is git-ignored, so your passwords never end up in a commit.
-
-## 4. Build and flash
-
-Plug the XIAO in over USB-C, then:
-
-```sh
-pio run -t upload
-```
-
-The first run takes several minutes (toolchain download and a full build);
-later builds take 10-30 seconds. The upload finds the port by itself.
-
-If the upload fails with "no serial port" or a timeout: hold the XIAO's
-**B** (boot) button, tap **R** (reset), release **B**. The board is now in
-bootloader mode; run the upload again. Also try another cable: many USB-C
-cables are charge-only.
-
-## 5. Watch it run
-
-```sh
-pio device monitor
-```
-
-(115200 baud; Ctrl+C to quit.) Press the reset button and you'll see the
-sign's life on a wake:
+In Device Builder, **Logs** on the device card shows the log, over Wi-Fi
+while the sign is awake or over USB. Press the XIAO's reset button and
+you'll see a wake:
 
 ```
-[   312] lite-brite 0.1.0: wake=power_on #1 battery=3987mV (ok) usb=1
-[  2150] Wi-Fi up in 1800ms, rssi -58
-[  2410] MQTT connected
-[  2655] message 'keys': Welcome home! :key: Keys away first :smile:
-[  2930] synced: 1 message(s) waiting
-[  2931] published Home Assistant discovery
-[ 33400] shown 'keys'
-[ 53410] sleeping 3600s (motion wake on), awake for 53410ms
+[I][lite_brite]: lite-brite 0.1.0: wake=power_on #1 battery=3987mV (ok) usb=0
+[I][lite_brite]: Wi-Fi up in 1800ms, rssi -58
+[I][lite_brite]: MQTT connected
+[I][lite_brite]: message 'keys': Welcome home! :key: Keys away first :smile:
+[I][lite_brite]: synced: 1 message(s) waiting
+[I][lite_brite]: published Home Assistant discovery
+[I][lite_brite]: clock set
+[I][lite_brite]: shown 'keys'
+[I][lite_brite]: sleeping 3600s (motion wake on), awake for 53410ms
 ```
-
-What the lines mean:
 
 | Log line | Meaning |
 | --- | --- |
 | `wake=motion` / `timer` / `power_on` | Why the chip woke. `#n` counts wakes since power-on. |
 | `battery=...mV (ok)` | Measured before the radio starts. `low`, `critical`, `empty` change the sign's behavior ([power.md](power.md#low-battery)). |
-| `cached access point didn't answer; scanning` | The remembered Wi-Fi channel/BSSID didn't work (router rebooted, moved channel); a full scan follows. |
-| `Wi-Fi connection failed` / `MQTT connection failed` | Gave up after 10 s. The sign shows a red Wi-Fi icon or "No MQTT" and sleeps; it retries at the next wake. |
+| `Wi-Fi connection failed` / `MQTT connection failed` | Gave up after 10 s (20 s after power-on). The sign shows a red Wi-Fi icon or "No MQTT" and sleeps; it retries at the next wake. |
 | `synced: N message(s) waiting` | All retained messages from the broker have arrived. |
 | `ignoring 'slot': reason` | A message the sign couldn't use (bad JSON, no text); also reported to Home Assistant as an `invalid` event. |
 | `shown 'slot'` | A message finished playing; reported as a `shown` event. |
-| `maintenance mode on` | **Stay awake** is on: the sign stays connected and accepts OTA updates. |
-| `OTA ready at lite-brite-entryway.local` | Ready for `pio run -e xiao_esp32s3_ota -t upload`. |
-| `sleeping Ns (motion wake on)` | Going to deep sleep; the USB port disappears until the next wake. |
+| `maintenance mode on` | **Stay awake** is on: the sign stays connected and accepts updates. |
+| `sleeping Ns (motion wake on)` | Going to deep sleep; the log stops until the next wake. |
 
 The sign stays awake for a minute after a reset or power-on so you can read
-the log. After that it sleeps, and USB serial goes away with it. To keep it
-awake for a longer session, turn on the **Stay awake** switch in Home
-Assistant (it turns itself off after 30 minutes on battery) or build with
-`-D LB_ALWAYS_POWERED=1` (section 6).
+the log. To keep it awake for longer, turn on the **Stay awake** switch in
+Home Assistant (it turns itself off after 30 minutes on battery).
 
-## 6. Settings and build flags
+## 4. Settings
 
 Two kinds of settings:
 
 - **Runtime settings** (brightness, scroll speed, message duration, listen
   time, check-in interval, stay awake) live in Home Assistant, on the sign's
   device page. They're stored on the MQTT broker, so they survive sleep and
-  reflashes.
-- **Build-time settings** (pins, panel size and layout, device name, battery
-  thresholds, power limit) are `#define`s in
-  [`include/config.h`](../firmware/include/config.h). Every one can be
-  overridden per build environment with a `-D` flag in
-  [`platformio.ini`](../firmware/platformio.ini) without editing the header:
+  reinstalls.
+- **Build settings** (identity, broker, pins, panel size and layout, power
+  limit) are options under `lite_brite:` in the device's YAML in Device
+  Builder. Change one, then **Install**. The defaults match the rev 4 wiring:
 
-```ini
-[env:xiao_esp32s3]
-extends = esp32
-board = seeed_xiao_esp32s3
-build_flags =
-    ${esp32.build_flags}
-    -D LB_BOARD_NAME=\"XIAO-ESP32S3\"
-    -D LB_MATRIX_FLIP_X=1          ; the text came out mirrored
-    -D LB_VBAT_DIVIDER=2.04f       ; battery read 2 % low against the meter
-```
-
-The ones you're most likely to touch:
-
-| Flag | Default | Use |
+| Option | Default | Use |
 | --- | --- | --- |
-| `LB_DEVICE_ID`, `LB_DEVICE_NAME` | `entryway`, `Entryway sign` | MQTT topic prefix and Home Assistant name. Change both for a second sign. |
-| `LB_MATRIX_WIDTH`, `LB_MATRIX_HEIGHT` | 32, 8 | Panel size. Chain two panels: width 64. |
-| `LB_MATRIX_FLIP_X`, `LB_MATRIX_FLIP_Y`, `LB_MATRIX_SERPENTINE`, `LB_MATRIX_COLUMN_MAJOR`, `LB_LED_COLOR_ORDER` | | Panel wiring; see [hardware.md](hardware.md#checking-the-panel-wiring). |
-| `LB_PIN_LED_DATA`, `LB_PIN_LED_POWER`, `LB_PIN_PIR`, `LB_PIN_VBAT` | 4, 5, 1, 2 | GPIO numbers. `-1` means not fitted. The PIR pin must be an RTC GPIO (0-21 on the S3). |
-| `LB_VBAT_DIVIDER` | 2.0 | Battery volts per ADC volt; calibrate against a meter. |
-| `LB_LED_MAX_MA` | 1000 | Power limiter: the brightest frame is scaled so the estimated LED current stays below this. |
-| `LB_BATT_LOW_MV`, `LB_BATT_CRITICAL_MV`, `LB_BATT_EMPTY_MV` | 3700, 3500, 3350 | Battery thresholds. |
-| `LB_ALWAYS_POWERED` | 0 | 1: never sleep (mains/USB-powered sign). |
-| `LB_NTP_SERVER` | `pool.ntp.org` | Point at your router if the sign's network has no internet. |
-| `LB_DEBUG` | 1 | 0 turns off serial logging. |
+| `sign_id`, `sign_name` | `entryway`, `Entryway sign` | MQTT topic prefix and Home Assistant name. Change both for a second sign. |
+| `mqtt_broker`, `mqtt_port`, `mqtt_username`, `mqtt_password` | (required), 1883, empty, empty | The broker Home Assistant uses. |
+| `board_name` | `XIAO-ESP32S3-rev4` | Shown on the device page next to the LED cap. |
+| `led_max_ma` | 1000 | Power limiter: the brightest frame is scaled so the estimated LED current stays below this. |
+| `matrix_width`, `matrix_height` | 32, 8 | Panel size. Chain two panels: width 64. |
+| `matrix_flip_x`, `matrix_flip_y`, `matrix_serpentine`, `matrix_column_major`, `color_order` | false, false, true, true, GRB | Panel wiring; see [hardware.md](hardware.md#checking-the-panel-wiring). |
+| `led_data_pin`, `led_power_pin`, `pir_pin`, `battery_pin` | 4, 5, 1, 2 | GPIO numbers (XIAO D3, D4, D0, D1). `-1` means not fitted. The PIR pin must be an RTC GPIO (0-21 on the S3). |
+| `led_power_active_high`, `pir_active_high` | true, true | Polarity of the LED power switch and the PIR output. |
+| `battery_divider` | 2.0 | Battery volts per ADC volt; calibrate against a meter. |
+| `usb_sense_pin` | -1 | Optional input that reads high while USB power is connected. |
+| `always_powered` | false | true: never sleep (mains/USB-powered sign). |
 
-Build environments in `platformio.ini`:
+The rest of the YAML is standard ESPHome: `wifi:` (add `manual_ip:` for a
+static IP, which makes every wake 0.5-2 s faster), `time:` (point `sntp` at
+your router if the sign's network has no internet), `logger:`, `api:`,
+`ota:`.
 
-| Environment | For |
-| --- | --- |
-| `xiao_esp32s3` (default) | The sign. |
-| `xiao_esp32s3_ota` | Same firmware, uploaded over Wi-Fi. |
-| `esp32s3_devkitc` | An ESP32-S3 DevKitC on USB power, never sleeps, no battery sense. Handy for bench work. |
-| `native` | Unit tests on your computer. |
-| `sim` | The desktop simulator (section 8). |
+**A second sign:** in Device Builder, copy the device. Give it a new
+`esphome: name:` plus its own `sign_id` and `sign_name`.
 
-Add your own by copying one; for example a second sign in the garage:
+## 5. Updating over Wi-Fi
 
-```ini
-[env:garage]
-extends = env:xiao_esp32s3
-build_flags =
-    ${env:xiao_esp32s3.build_flags}
-    -D LB_DEVICE_ID=\"garage\"
-    -D LB_DEVICE_NAME=\"Garage\ sign\"
-```
-
-and flash it with `pio run -e garage -t upload`.
-
-## 7. Updating over Wi-Fi
-
-Once the sign is in its case you don't want to open it for updates.
+Once the sign is in its case you don't want to open it for updates. Device
+Builder builds the latest `main` from GitHub on every install
+(`refresh: 0s` in the YAML).
 
 1. In Home Assistant, turn on the sign's **Stay awake** switch. If the sign
-   is asleep it picks this up at its next wake (within the check-in
-   interval, or walk past it). The **Awake** sensor turns on and stays on.
-2. Set the OTA password from `secrets.h` in your environment and upload:
+   is asleep it picks this up at its next wake: within the check-in
+   interval, or wave at the PIR. The **Awake** sensor turns on and stays on.
+2. Then either:
+   - press **Install** on the firmware-update entity of the ESPHome device in
+     Home Assistant, or
+   - in Device Builder, choose **Install → Wirelessly**.
+3. The sign reboots into the new firmware. **Stay awake** switches itself
+   off after 30 minutes if you forget.
 
-   ```sh
-   # macOS/Linux
-   LB_OTA_PASSWORD=change-me-too pio run -e xiao_esp32s3_ota -t upload
-   # Windows PowerShell
-   $env:LB_OTA_PASSWORD="change-me-too"; pio run -e xiao_esp32s3_ota -t upload
-   ```
+A failed or interrupted update leaves the old firmware running; just try
+again.
 
-   The upload goes to `lite-brite-entryway.local` (the device id is part of
-   the name). If mDNS doesn't work on your network, add
-   `upload_port = 192.168.1.60` (the sign's IP, from your router or the
-   static IP in `secrets.h`) to the `xiao_esp32s3_ota` environment.
-3. The sign reboots into the new firmware and **Stay awake** switches
-   itself off after 30 minutes if you forget.
-
-A failed or interrupted OTA leaves the old firmware running; just try again.
-
-## 8. The simulator: see messages without hardware
+## 6. The simulator: see messages without hardware
 
 The core drawing code also builds for your computer, so you can render any
 message to an animated GIF and check how it reads before sending it to the
-sign. It needs a C++17 compiler (`gcc`/`clang`; on Windows, MinGW or
-MSYS2 on the `PATH`) and Pillow:
+sign. It needs PlatformIO, a C++17 compiler (`gcc`/`clang`; on Windows,
+MinGW or MSYS2 on the `PATH`) and Pillow:
 
 ```sh
-pip install pillow
+pip install platformio pillow
 cd firmware && pio run -e sim && cd ..
 python3 tools/preview.py --out keys.gif \
   '{"text": "Welcome home! :key: Keys away first :smile:", "color": "orange", "effect": "flash"}'
@@ -228,7 +174,7 @@ Several payloads in a row play back to back, like several waiting messages.
 `--width`, `--height`, `--speed` and `--duration` match the sign's
 settings; `--pitch` sets GIF pixels per LED. The GIFs in [`docs/previews/`](previews) were made this way.
 
-## 9. Tests
+## 7. Tests and local builds
 
 ```sh
 cd firmware
@@ -237,27 +183,39 @@ pio test -e native
 
 runs the unit tests for the hardware-independent core (message parsing,
 text layout, playback timing, power limiting, battery and sleep decisions,
-Home Assistant discovery) on your computer in a few seconds. CI runs the
-same tests plus both firmware builds, a check that the generated font tables
-are fresh, and a validation of the Home Assistant YAML against a real Home
-Assistant install ([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
+Home Assistant discovery) on your computer in a few seconds. Run them after
+any change in `lib/litebrite_core`.
 
-Run the tests after any change in `lib/litebrite_core`. `src/` (the
-device-specific part) has no unit tests; build both ESP32 environments
-after changing it:
+`components/lite_brite` (the device layer) has no unit tests. After
+changing it, compile the device exactly as Device Builder does, against your
+checkout, in a throwaway container:
 
 ```sh
-pio run -e xiao_esp32s3 -e esp32s3_devkitc
+docker run --rm -v "$PWD:/repo:ro" --entrypoint sh ghcr.io/esphome/esphome:2026.11.0 /repo/tools/esphome_build.sh
 ```
 
-## 10. A tour of the code
+(from the repo root; add `-v "$PWD/out:/out"` to keep the firmware images).
+
+CI runs all of these on every push: the tests, the simulator, that ESPHome
+compile, a check that the generated font tables are fresh, and a validation
+of the Home Assistant YAML against a real Home Assistant install
+([`.github/workflows/ci.yml`](../.github/workflows/ci.yml)).
+
+## 8. A tour of the code
 
 ```
+homeassistant/esphome/
+└── lite-brite-entryway.yaml  the device, for ESPHome Device Builder
 firmware/
-├── platformio.ini            build environments and flags
-├── include/
-│   ├── config.h              every build-time default (pins, panel, thresholds)
-│   └── secrets.example.h     template for secrets.h
+├── components/lite_brite/    the ESPHome component (ESP32-only, kept thin)
+│   ├── __init__.py           YAML options → defines; adds the core and esp-mqtt to the build
+│   ├── lite_brite.*          the ESPHome component: hosts Sign, hooks up the sntp clock
+│   ├── lb_config.h           every build default (pins, panel, thresholds)
+│   ├── sign.*                the state machine: connect → sync → show → linger → sleep
+│   ├── lb_board.*            GPIO, ADC, deep sleep and wake reason
+│   ├── lb_led_strip.*        WS2812B output over RMT, LED power switch
+│   ├── lb_mqtt.*             esp-mqtt wrapper
+│   └── lb_net.*              Wi-Fi status and the clock (ESPHome owns both)
 ├── assets/
 │   ├── font.txt              the font, as ASCII art (edit it!)
 │   └── icons.txt             the icons and their emoji, as ASCII art
@@ -273,56 +231,51 @@ firmware/
 │   ├── Settings.*, Topics.*  runtime settings, MQTT topic names
 │   ├── HomeAssistant.*       the MQTT discovery payload (entities, device info)
 │   └── generated/            font and icon tables built from assets/ (don't edit)
-├── src/                      ESP32-only, kept thin
-│   ├── main.cpp              setup()/loop() → App
-│   ├── App.*                 the state machine: connect → sync → show → linger → sleep
-│   ├── hw/Board.*            GPIO, ADC, deep sleep and wake reason
-│   ├── hw/LedStrip.*         WS2812B output over RMT, LED power switch
-│   ├── net/Net.*             Wi-Fi with cached access point, NTP
-│   ├── net/Mqtt.*            esp-mqtt wrapper
-│   └── sim/main.cpp          the desktop simulator's entry point
+├── src/sim/main.cpp          the desktop simulator's entry point
+├── platformio.ini            host builds: tests and simulator
 └── test/                     Unity tests for the core, one folder per area
 ```
 
 The rule that keeps it maintainable: **logic goes in the core, where it can
-be tested on your computer**; `src/` only touches hardware. If you're
-adding behavior and find yourself editing `App.cpp`, ask whether the
-decision could be a pure function in `Policy.cpp` or `Player.cpp` with a
-test next to it.
+be tested on your computer**; the component only touches hardware and
+ESPHome. If you're adding behavior and find yourself editing `sign.cpp`,
+ask whether the decision could be a pure function in `Policy.cpp` or
+`Player.cpp` with a test next to it.
 
 ### How a wake works
 
-`App::setup()` reads the wake reason and battery, then `loop()` runs three
-phases:
+`Sign::setup()` runs before ESPHome starts Wi-Fi. It reads the wake reason
+and battery, and a wake that only re-arms the PIR goes straight back to
+sleep. Then `loop()` runs three phases:
 
-1. **Connecting:** Wi-Fi via the cached BSSID/channel (falls back to a scan),
-   then MQTT. Failure → show an error icon, sleep, retry next wake.
+1. **Connecting:** wait for ESPHome's Wi-Fi (fast connect, with a scan
+   fallback), then MQTT. Failure → show an error icon, sleep, retry next
+   wake.
 2. **Syncing:** subscribe to `msg/+`, `config/+`, `cmd`, `sync`; publish a
    random token to `sync`; when the token comes back, every retained message
    has arrived.
 3. **Running:** expire old messages, queue the showable ones (motion seen,
    or `when: now`), play them, clear `once` messages from the broker,
    publish events and state, linger, then `goToSleep()`: publish
-   `awake: OFF`, wait for QoS 1 acks, deep sleep with the PIR armed and a
-   timer for the next check-in.
+   `awake: OFF`, wait for QoS 1 acks, shut ESPHome down cleanly, deep sleep
+   with the PIR armed and a timer for the next check-in.
 
 [`docs/mqtt-api.md`](mqtt-api.md#how-a-wake-works) has the same story from
 the broker's point of view.
 
-## 11. Common changes
+## 9. Common changes
 
 **Change a letter or add an icon.** Edit
 [`firmware/assets/font.txt`](../firmware/assets/font.txt) or
 [`icons.txt`](../firmware/assets/icons.txt): each glyph is 8 rows of `#`
-and `.` (icons use a palette of color letters). Then regenerate the tables
-and rebuild:
+and `.` (icons use a palette of color letters). Then regenerate the tables,
+push, and install from Device Builder:
 
 ```sh
 python3 tools/gen_assets.py
-cd firmware && pio run -t upload
 ```
 
-The file headers explain the format; the simulator (section 8) shows the
+The file headers explain the format; the simulator (section 6) shows the
 result without flashing.
 
 **Add a color name.** `lib/litebrite_core/src/lb/Color.cpp` has the table
@@ -339,8 +292,12 @@ script's `effect` selector.
 **Add a setting Home Assistant can change.** Settings are the `SettingId`
 list in `Settings.*` (range, default, topic key), their entities in
 `HomeAssistant.cpp`, and their effect wherever `settings_` is read in
-`App.cpp`. The discovery payload is validated in CI against Home Assistant,
+`sign.cpp`. The discovery payload is validated in CI against Home Assistant,
 so a wrong entity definition fails the build rather than the device page.
+
+**Add a build option.** Add it to `OPTIONS` (and `VALIDATORS` if it isn't
+a boolean) in `components/lite_brite/__init__.py`, give it a default in
+`lb_config.h`, and add a row to the table in section 4.
 
 **Change a message field.** `Message.cpp` parses it, `test_message` tests
 it, `mqtt-api.md` documents it, and the script in `packages/lite_brite.yaml`
@@ -352,14 +309,14 @@ for a quick syntax check. The full validation against Home Assistant
 `pip install homeassistant`; CI runs it on every push, so you can also just
 open a pull request and let it tell you.
 
-## 12. Troubleshooting builds
+## 10. Troubleshooting
 
 | Problem | Fix |
 | --- | --- |
-| `secrets.h is missing` warning | Expected until you create it (section 3). The build uses placeholders. |
-| `std::min`/`std::max` errors only on the ESP32 build | On the Xtensa toolchain `uint32_t` is `unsigned long`; give explicit template arguments: `std::min<uint32_t>(a, b)`. |
-| Upload times out | Bootloader mode: hold **B**, tap **R**, release **B**; check the cable. |
-| OTA: `No response from device` | **Stay awake** isn't on, or mDNS: use `upload_port = <ip>`. |
-| `pio` not found on Windows | Use the PlatformIO terminal in VS Code, or add `%USERPROFILE%\.platformio\penv\Scripts` to `PATH`. |
+| Device Builder: `Could not find components folder` | The YAML's `external_components` source must stay as in the repo file (`path: firmware/components`). |
+| Device Builder: `mqtt_broker is required` or a missing secret | Add the secrets from section 1. |
+| `std::min`/`std::max` errors only in the ESPHome build | On the Xtensa toolchain `uint32_t` is `unsigned long`; give explicit template arguments: `std::min<uint32_t>(a, b)`. |
+| USB install: no port | Hold **B** while plugging the XIAO in; try a cable you know carries data. |
+| Wireless install: `Connecting to ... failed` | The sign is asleep. Turn on **Stay awake**, wave at the PIR, wait for **Awake**, retry. |
 | `sim` build fails: no compiler | Install gcc/clang (Xcode tools on macOS, build-essential on Debian/Ubuntu, MSYS2/MinGW on Windows). |
-| Text looks wrong on the panel | It's the layout flags, not the code: [hardware.md](hardware.md#checking-the-panel-wiring). |
+| Text looks wrong on the panel | It's the layout options, not the code: [hardware.md](hardware.md#checking-the-panel-wiring). |

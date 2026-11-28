@@ -13,6 +13,7 @@ struct DeviceInfo {
   std::string name = "Lite-Brite";  // Home Assistant device name
   std::string model = "LED sign";
   std::string hardware;             // board name
+  std::string mac;                  // Wi-Fi MAC: lets Home Assistant merge this device with the ESPHome one
   std::string version;              // firmware version
   std::string supportUrl;
   bool motionSensor = true;

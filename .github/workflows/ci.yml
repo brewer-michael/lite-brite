@@ -35,9 +35,19 @@ jobs:
         working-directory: firmware
         run: pio test -e native
 
-      - name: Build firmware and simulator
+      - name: Build the simulator
         working-directory: firmware
-        run: pio run -e xiao_esp32s3 -e esp32s3_devkitc -e sim
+        run: pio run -e sim
+
+  esphome:
+    # Compiles homeassistant/esphome/lite-brite-entryway.yaml the way ESPHome
+    # Device Builder does (same ESPHome release), against this commit.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Compile the sign with ESPHome
+        run: docker run --rm -v "$PWD:/repo:ro" --entrypoint sh ghcr.io/esphome/esphome:2026.11.0 /repo/tools/esphome_build.sh
 
   home-assistant:
     # Validates the scripts, automations, blueprint, payload templates and the

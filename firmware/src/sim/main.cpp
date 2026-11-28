@@ -41,6 +41,7 @@ int printDiscovery() {
   info.name = "Entryway sign";
   info.model = "LED sign 32x8";
   info.hardware = "simulator";
+  info.mac = "AA:BB:CC:DD:EE:FF";  // so CI validates the connections block too
   info.version = lb::kFirmwareVersion;
   info.supportUrl = lb::kProjectUrl;
   info.usbSense = true;

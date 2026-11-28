@@ -1,0 +1,76 @@
+# lite-brite entryway sign, for ESPHome Device Builder in Home Assistant.
+#
+# In Device Builder: + New device -> skip the wizard's code -> paste this file.
+# The secrets come from Device Builder's own secrets.yaml (top right, "Secrets");
+# wifi_ssid and wifi_password are usually there already. Add:
+#
+#   lite_brite_api_key: "<32-byte base64; Device Builder makes one for any new device>"
+#   lite_brite_ota_password: "<anything>"
+#   mqtt_broker: "192.168.1.10"          # Home Assistant's IP (Mosquitto add-on)
+#   lite_brite_mqtt_user: "lite-brite"   # the HA user you made for the sign
+#   lite_brite_mqtt_password: "<that user's password>"
+#
+# First install: plug the XIAO into this computer by USB and pick
+# Install -> "Plug into this computer". Later installs go over Wi-Fi: turn on
+# the sign's "Stay awake" switch in Home Assistant first (a sleeping sign can't
+# take an update), wave at the PIR to wake it, then Install -> Wirelessly.
+
+esphome:
+  name: lite-brite-entryway
+  friendly_name: Entryway sign
+
+esp32:
+  board: seeed_xiao_esp32s3
+  framework:
+    type: arduino
+
+# The sign's code, straight from GitHub: every install builds the latest main.
+external_components:
+  - source:
+      type: git
+      url: https://github.com/brewer-michael/lite-brite
+      ref: main
+      path: firmware/components
+    refresh: 0s
+    components: [lite_brite]
+
+logger:
+
+api:
+  encryption:
+    key: !secret lite_brite_api_key
+  reboot_timeout: 0s  # the sign sleeps most of the time; never reboot for a missing client
+
+ota:
+  - platform: esphome
+    password: !secret lite_brite_ota_password
+
+safe_mode:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  fast_connect: true        # skip the scan on every wake
+  power_save_mode: light    # modem sleep between beacons while the sign lingers
+  reboot_timeout: 0s
+  # A static IP makes every wake 0.5-2 s faster. Pick one outside the router's DHCP range:
+  # manual_ip:
+  #   static_ip: 192.168.1.60
+  #   gateway: 192.168.1.1
+  #   subnet: 255.255.255.0
+
+time:
+  - platform: sntp
+    id: sntp_time
+
+lite_brite:
+  time_id: sntp_time
+  sign_id: entryway            # MQTT topics: lite-brite/entryway/...
+  sign_name: Entryway sign     # its name in Home Assistant
+  board_name: XIAO-ESP32S3-rev4
+  mqtt_broker: !secret mqtt_broker
+  mqtt_username: !secret lite_brite_mqtt_user
+  mqtt_password: !secret lite_brite_mqtt_password
+  led_max_ma: 1000             # rev 4 cell and charger limit (docs/rev4/parts.md)
+  # Wiring defaults match docs/rev4 (XIAO pins): LED data D3 (GPIO4), LED power D4 (GPIO5),
+  # PIR D0 (GPIO1), battery divider D1 (GPIO2). Override here only if yours differ.

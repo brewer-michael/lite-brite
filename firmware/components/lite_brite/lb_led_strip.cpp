@@ -1,4 +1,4 @@
-#include "hw/LedStrip.h"
+#include "lb_led_strip.h"
 
 #include <Arduino.h>
 #include <driver/gpio.h>

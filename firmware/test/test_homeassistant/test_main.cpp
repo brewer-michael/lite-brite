@@ -75,6 +75,17 @@ void test_discovery_device_and_origin() {
   TEST_ASSERT_EQUAL_INT(1, doc["cmps"]["clear"]["qos"].as<int>());
 }
 
+void test_discovery_mac_connection() {
+  // No MAC, no connections key: Home Assistant would reject an empty pair.
+  TEST_ASSERT_TRUE(discovery(DeviceInfo{})["dev"]["connections"].isNull());
+  DeviceInfo info;
+  info.mac = "AA:BB:CC:DD:EE:FF";
+  JsonDocument doc = discovery(info);
+  TEST_ASSERT_EQUAL_INT(1, doc["dev"]["connections"].size());
+  TEST_ASSERT_EQUAL_STRING("mac", doc["dev"]["connections"][0][0]);
+  TEST_ASSERT_EQUAL_STRING("AA:BB:CC:DD:EE:FF", doc["dev"]["connections"][0][1]);
+}
+
 void test_discovery_components() {
   JsonDocument doc = discovery(DeviceInfo{});
   JsonObject cmps = doc["cmps"];
@@ -164,6 +175,7 @@ int main() {
   RUN_TEST(test_topic_classification);
   RUN_TEST(test_names);
   RUN_TEST(test_discovery_device_and_origin);
+  RUN_TEST(test_discovery_mac_connection);
   RUN_TEST(test_discovery_components);
   RUN_TEST(test_discovery_respects_hardware_options);
   RUN_TEST(test_state_payload);

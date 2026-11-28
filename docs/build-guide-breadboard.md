@@ -55,9 +55,9 @@ Do this before any wiring, with nothing but the XIAO and a USB-C cable.
 It proves the board, the cable, your Wi-Fi details and the MQTT broker, so
 that later problems can only be wiring.
 
-1. Follow the [programming guide](programming-guide.md) steps 1-4: install
-   PlatformIO, clone the repo, create `firmware/include/secrets.h`, flash.
-2. In the serial monitor you should see, within about 15 seconds:
+1. Follow the [programming guide](programming-guide.md) sections 1-2: add the
+   device in ESPHome Device Builder and install it over USB.
+2. In Device Builder's **Logs** you should see, within about 15 seconds:
 
    ```
    lite-brite 0.1.0: wake=power_on #1 battery=0mV (unknown) usb=0
@@ -338,8 +338,8 @@ before you commit to the permanent build:
 
 | Symptom | Look at |
 | --- | --- |
-| Computer never sees the board | Charge-only USB cable. Hold the XIAO's **B** (boot) button, tap **R** (reset), release **B**, then upload again. |
-| Log says `Wi-Fi connection failed` | SSID/password in `secrets.h`; 2.4 GHz network (the ESP32 can't do 5 GHz); signal strength. |
+| Computer never sees the board | Charge-only USB cable. Hold the XIAO's **B** (boot) button while plugging it in, then install again. |
+| Log says `Wi-Fi connection failed` | `wifi_ssid`/`wifi_password` in Device Builder's secrets; 2.4 GHz network (the ESP32 can't do 5 GHz); signal strength. |
 | Log says `MQTT connection failed` | Broker IP and login; the sign's user exists in Home Assistant; port 1883 open. |
 | Device doesn't appear in Home Assistant | MQTT integration installed; discovery enabled (it is by default); look at the broker's log in the add-on. |
 | Motion never turns on | PIR pin order (GND, OUT, VCC); it needs 30 s to settle; D0 jumper. |

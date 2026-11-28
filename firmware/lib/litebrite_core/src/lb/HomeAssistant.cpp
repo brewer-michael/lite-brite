@@ -31,6 +31,13 @@ std::string discoveryPayload(const Topics& topics, const DeviceInfo& info) {
   dev["model"] = info.model;
   if (!info.version.empty()) dev["sw_version"] = info.version;
   if (!info.hardware.empty()) dev["hw_version"] = info.hardware;
+  if (!info.mac.empty()) {
+    // The ESPHome integration registers the board by its MAC; sharing it puts
+    // the sign's MQTT entities and ESPHome's firmware update on one device.
+    JsonArray conn = dev["connections"].to<JsonArray>().add<JsonArray>();
+    conn.add("mac");
+    conn.add(info.mac);
+  }
 
   JsonObject origin = doc["o"].to<JsonObject>();
   origin["name"] = "lite-brite";

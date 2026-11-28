@@ -1,4 +1,4 @@
-#include "hw/Board.h"
+#include "lb_board.h"
 
 #include <Arduino.h>
 #include <driver/rtc_io.h>
@@ -6,9 +6,16 @@
 #include <esp_sleep.h>
 #include <soc/soc_caps.h>
 
-#include "config.h"
+#include "lb_config.h"
+#include "esphome/core/application.h"
 
 namespace board {
+
+namespace {
+bool g_teardown = false;
+}  // namespace
+
+void teardownOnSleep() { g_teardown = true; }
 
 lb::WakeReason wakeReason() {
   switch (esp_sleep_get_wakeup_cause()) {
@@ -82,6 +89,15 @@ void deepSleep(uint32_t seconds, bool armMotion) {
     esp_deep_sleep_enable_gpio_wakeup(1ULL << LB_PIN_PIR,
                                       LB_PIR_ACTIVE_HIGH ? ESP_GPIO_WAKEUP_GPIO_HIGH : ESP_GPIO_WAKEUP_GPIO_LOW);
 #endif
+  }
+  // Mark this boot good for safe_mode (a sign that sleeps after a few seconds
+  // would otherwise count every wake as a failed boot). Once ESPHome is fully
+  // up, shut it down the way its deep_sleep component does, so Home Assistant
+  // sees a clean disconnect; the early re-arm nap runs before anything started.
+  if (g_teardown) {
+    esphome::App.safe_shutdown(5000);
+  } else {
+    esphome::App.run_safe_shutdown_hooks();
   }
   esp_deep_sleep_start();
 }

@@ -2,16 +2,26 @@
 
 // lite-brite build configuration.
 //
-// Every setting here is a default: override any of them for a board with a
-// -D flag in platformio.ini (build_flags), e.g. -D LB_PIN_PIR=7.
+// Every setting here is a default. The device's ESPHome YAML sets them
+// (components/lite_brite/__init__.py turns its options into these defines),
+// so each sign's pins, identity and MQTT broker live in Home Assistant.
 // Things Home Assistant can change at runtime (brightness, speed, ...) are
 // not here; they arrive over MQTT.
 
-#if __has_include("secrets.h")
-#include "secrets.h"
-#else
-#warning "include/secrets.h is missing: using placeholder Wi-Fi/MQTT settings. Copy secrets.example.h to secrets.h."
-#include "secrets.example.h"
+#include "esphome/core/defines.h"
+
+// ---- MQTT broker (required in the YAML) --------------------------------------
+#ifndef LB_MQTT_HOST
+#error "lite_brite: set mqtt_broker in the device's ESPHome YAML"
+#endif
+#ifndef LB_MQTT_PORT
+#define LB_MQTT_PORT 1883
+#endif
+#ifndef LB_MQTT_USER
+#define LB_MQTT_USER ""
+#endif
+#ifndef LB_MQTT_PASSWORD
+#define LB_MQTT_PASSWORD ""
 #endif
 
 // ---- Identity ---------------------------------------------------------------
@@ -61,8 +71,8 @@
 // on a low battery). The model is conservative for WS2812B. 1000 mA keeps the
 // panel plus the XIAO's Wi-Fi bursts inside the rev 4 cell (1.5 A continuous)
 // and the charger board's protection trip (docs/rev4/parts.md, Validation).
-// It is the default, not a per-board target, so every flash path (USB, OTA,
-// CI) builds the same safe value. Home Assistant shows it on the device page.
+// The YAML option led_max_ma defaults to the same value. Home Assistant shows
+// it on the device page.
 #ifndef LB_LED_MAX_MA
 #define LB_LED_MAX_MA 1000
 #endif
@@ -123,9 +133,6 @@
 #ifndef LB_CPU_MHZ_IDLE
 #define LB_CPU_MHZ_IDLE 80  // CPU clock once connected (Wi-Fi needs >= 80)
 #endif
-#ifndef LB_NTP_SERVER
-#define LB_NTP_SERVER "pool.ntp.org"
-#endif
-#ifndef LB_DEBUG
-#define LB_DEBUG 1  // serial logging at 115200 baud
+#ifndef LB_NTP_WAIT_MS
+#define LB_NTP_WAIT_MS 3000  // how long a wake waits for ESPHome's sntp before counting a failure
 #endif

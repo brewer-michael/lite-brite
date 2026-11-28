@@ -54,8 +54,9 @@ If you don't already run a broker, the Mosquitto add-on is the easy path
    defaults. If it isn't offered, add the MQTT integration by hand with
    host `core-mosquitto`, port 1883 and the `lite-brite` login.
 
-Put the broker's address and the `lite-brite` login into the firmware's
-`secrets.h` ([programming guide](../docs/programming-guide.md#3-wi-fi-and-mqtt-details)).
+Put the broker's address and the `lite-brite` login into ESPHome Device
+Builder's secrets as `mqtt_broker`, `lite_brite_mqtt_user` and
+`lite_brite_mqtt_password` ([programming guide](../docs/programming-guide.md#1-add-the-device-in-esphome-device-builder)).
 Use Home Assistant's IP address as the host, which you can read under
 **Settings → System → Network**.
 
@@ -240,8 +241,8 @@ check them on the device page if you renamed the sign.
 
 ## 7. Several signs
 
-Build each with its own `LB_DEVICE_ID` and `LB_DEVICE_NAME`
-([programming guide](../docs/programming-guide.md#6-settings-and-build-flags)).
+Copy the device in ESPHome Device Builder and give each its own `esphome: name:`,
+`sign_id` and `sign_name` ([programming guide](../docs/programming-guide.md#4-settings)).
 Each registers as its own device. The scripts and the blueprint take a
 `sign` field (the device id) so one automation can address any of them.
 
@@ -249,7 +250,7 @@ Each registers as its own device. The scripts and the blueprint take a
 
 | Symptom | Check |
 | --- | --- |
-| The device never appears | The sign's serial log says `MQTT connected` and `published Home Assistant discovery`? If not: broker IP/login in `secrets.h`, the `lite-brite` user exists. If yes: the MQTT integration is installed and discovery is enabled (Settings → Devices & services → MQTT → Configure → *Enable discovery*, prefix `homeassistant`). |
+| The device never appears | The sign's log (Device Builder → Logs) says `MQTT connected` and `published Home Assistant discovery`? If not: broker IP/login in Device Builder's secrets, the `lite-brite` user exists. If yes: the MQTT integration is installed and discovery is enabled (Settings → Devices & services → MQTT → Configure → *Enable discovery*, prefix `homeassistant`). |
 | Entities are `unavailable` | Normal while the sign sleeps for the entities that need it awake; **Battery**, **Waiting messages** and the settings keep their last values. If everything is unavailable for more than the check-in interval, the sign isn't waking: battery, or look at the **Last wake reason**. |
 | A message never shows | **Waiting messages** is 1? Then the sign hasn't woken: PIR, or the message has `when: motion` and nobody walked past. It's 0? The message was shown, expired (**Message** event says which), or rejected as `invalid`. |
 | The message shows to the wrong person | See *Things to know* above; add a door sensor or a condition. |

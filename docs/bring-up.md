@@ -6,8 +6,9 @@ something is off you know which piece.
 
 ## 1. Board only (USB, no panel, no battery)
 
-1. Copy `firmware/include/secrets.example.h` to `secrets.h` and fill it in.
-2. `cd firmware && pio run -t upload && pio device monitor`
+1. Add the device in ESPHome Device Builder and install it over USB
+   ([programming guide](programming-guide.md) sections 1-2).
+2. Open **Logs** on the device in Device Builder.
 3. The log should show `Wi-Fi up`, `MQTT connected`, `synced` and
    `published Home Assistant discovery`.
 4. In Home Assistant, the **Entryway sign** device appears under
@@ -59,7 +60,7 @@ mosquitto_pub -h <broker> -u <user> -P <pass> -r -t lite-brite/entryway/msg/test
 ```
 
 It should appear within about 2-3 seconds of the sensor seeing you, then
-clear itself. A **static IP** in `secrets.h` shortens the delay.
+clear itself. A **static IP** (`manual_ip:` in the device YAML) shortens the delay.
 
 ## 7. The delivery test
 

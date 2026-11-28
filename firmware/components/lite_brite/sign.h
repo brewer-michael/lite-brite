@@ -6,7 +6,7 @@
 #include <string_view>
 #include <vector>
 
-#include "hw/LedStrip.h"
+#include "lb_led_strip.h"
 #include "lb/Canvas.h"
 #include "lb/Message.h"
 #include "lb/MessageQueue.h"
@@ -15,23 +15,27 @@
 #include "lb/Policy.h"
 #include "lb/Settings.h"
 #include "lb/Topics.h"
-#include "net/Mqtt.h"
-#include "net/Net.h"
+#include "lb_mqtt.h"
 
 // The sign's life on each wake:
 //
 //   boot -> connect Wi-Fi (cached AP) -> MQTT -> sync retained state
 //        -> show waiting messages if someone is there -> linger -> deep sleep
 //
-// Home Assistant never talks to the sign directly. It leaves retained MQTT
+// ESPHome owns Wi-Fi, the clock (sntp), logging and OTA; this class owns
+// everything else. Home Assistant never talks to the sign directly. It leaves retained MQTT
 // messages; the sign picks them up whenever it's awake. That's what lets it
 // spend nearly all its time in deep sleep and still respond when someone
 // walks up to it.
-class App {
+class Sign {
  public:
-  App();
+  Sign();
   void setup();
   void loop();
+  // ESPHome runs the loop flat out while this is true, so frames stay even.
+  bool rendering() const { return showing_; }
+  // Called by ESPHome's time component each time sntp sets the clock.
+  void onClockSynced();
 
  private:
   enum class Phase { Connecting, Syncing, Running };
@@ -68,7 +72,6 @@ class App {
   bool canLight() const;
   void clearSlot(const std::string& slot);
   void checkMaintenance(uint32_t now);
-  void startOta();
 
   // Outgoing MQTT
   void publishState();
@@ -78,13 +81,11 @@ class App {
 
   lb::PlayDefaults playDefaults() const;
   lb::AwakeState awakeState(uint32_t now) const;
-  void idle();
   [[noreturn]] void goToSleep();
 
   lb::Topics topics_;
   std::string hostname_;
   Mqtt mqtt_;
-  net::NtpClient ntp_;
   LedStrip leds_;
   lb::MatrixLayout layout_;
   lb::Canvas canvas_;
@@ -103,7 +104,6 @@ class App {
   bool usb_ = false;
   bool alwaysOn_ = false;
 
-  bool scanFallback_ = false;
   bool mqttStarted_ = false;
   uint32_t mqttStartMs_ = 0;
   uint32_t handledConnects_ = 0;
@@ -130,9 +130,10 @@ class App {
   uint32_t nextFrameUs_ = 0;
 
   bool ntpDue_ = false;
+  bool ntpWaiting_ = false;    // waiting for sntp this wake
+  bool clockSynced_ = false;   // set by onClockSynced()
+  uint32_t ntpWaitStartMs_ = 0;
   std::string pendingCommand_;
   bool stateDirty_ = true;
-  bool otaStarted_ = false;
-  bool otaBusy_ = false;
   uint32_t maintenanceSinceMs_ = 0;
 };
